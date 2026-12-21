@@ -1,0 +1,9 @@
+node_modules/
+tests/out/
+*.log
+.DS_Store
+Thumbs.db
+
+# Configuración local de agentes de IA (no se sube)
+.claude/settings.local.json
+.codex/

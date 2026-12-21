@@ -53,6 +53,11 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
   - Proyectos editables `.pedefe`. También abre los `.fpdf` que creaba FOTOPEA.
   - Historial de deshacer y rehacer, autoguardado y recientes guardados solo en este navegador.
 
+## Trabajar con agentes de IA
+- **`AGENTS.md`:** instrucciones del proyecto para los agentes. Codex (ChatGPT) lo lee automáticamente.
+- **`CLAUDE.md`:** puente para Claude Code; importa `AGENTS.md`, así que las reglas están en un solo sitio.
+- Si cambias una regla (versionado, estructura, pruebas), edítala en `AGENTS.md`.
+
 ## Diferencias con la versión de FOTOPEA
 - **Navegación:** la marca de FOTOPEA se sustituye por el botón «Herramientas».
 - **«Abrir en el editor de imágenes»:** pasa a ser «Exportar página actual como imagen PNG», para no depender de FOTOPEA.
