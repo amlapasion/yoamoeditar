@@ -216,3 +216,20 @@ html.fp-open main,html.fp-open footer,html.fp-open #up{display:none!important}
  .fp .menubar .docname{display:none}
  .fp .statusbar{gap:10px;font-size:10.5px}
 }
+/* ===== Móvil (v1.10.2): menú único, «Guardar» siempre visible y navegación primero ===== */
+.fp .menubar .mb-all{display:none}
+.fp .optbar{scrollbar-width:thin}
+@media (max-width:760px){
+ .fp .menubar .mb-item:not(.mb-all){display:none}
+ .fp .menubar .mb-all{display:block;font-weight:600}
+ .fp .menubar .fp-hometxt,.fp .menubar .fp-savetxt{display:none}
+ .fp .menubar .fp-home{margin-right:2px;padding:0 6px}
+}
+@media (max-width:640px){
+ .fp .deskonly{display:none!important}
+ .fp .optbar .pnav{order:-1;flex:none}
+ .fp .optbar{gap:6px;padding:4px 6px}
+ .fp .menubar .fp-theme{display:none}
+ .fp .edbody{position:relative}
+ .fp .side .tabs .fp-close{margin-left:auto;flex:none}
+}

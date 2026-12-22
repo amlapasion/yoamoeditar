@@ -35,13 +35,13 @@
   E.push = function (label) {
     if (!E.S) return; E.hist.push({ label, s: snap() }); if (E.hist.length > 80) E.hist.shift(); E.redo = []; E.changed();
   };
-  E.changed = function () { FP.dirty.pdf = true; updateUndoBtns(); scheduleAutosave(); };
+  E.changed = function () { FP.dirty.pdf = true; updateUndoBtns(); updateStatus(); scheduleAutosave(); };
   function restore(s) {
     const o = JSON.parse(s); Object.assign(E.S, o);
     if (E.S.cur >= E.S.pages.length) E.S.cur = Math.max(0, E.S.pages.length - 1);
     if (E.selId && !E.findObj(E.selId)) E.selId = null;
     E.selPages = new Set([...E.selPages].filter(id => E.page(id)));
-    E.layout(); E.renderSide(); E.renderProps();
+    E.layout(); E.renderSide(); E.renderProps(); renderOptbar();
   }
   E.undo = () => { if (!E.hist.length) return; const h0 = E.hist.pop(); E.redo.push({ label: h0.label, s: snap() }); restore(h0.s); FP.toast('Deshecho: ' + h0.label); E.changed(); };
   E.redoFn = () => { if (!E.redo.length) return; const r = E.redo.pop(); E.hist.push({ label: r.label, s: snap() }); restore(r.s); FP.toast('Rehecho: ' + r.label); E.changed(); };
@@ -58,14 +58,17 @@
   function build(root) {
     root.innerHTML = '';
     el.root = root;
-    el.menubar = h('div', { class: 'menubar' }, h('button', { class: 'btn sm fp-ghost fp-home', 'data-tip': 'Volver a todas las herramientas', onclick: () => FP.goHome() }, icon('chevl', 's'), h('span', { class: 'mark' }, '♥'), 'Editor PDF'));
+    el.menubar = h('div', { class: 'menubar' }, h('button', { class: 'btn sm fp-ghost fp-home', 'data-tip': 'Volver a todas las herramientas', onclick: () => FP.goHome() }, icon('chevl', 's'), h('span', { class: 'mark' }, '♥'), h('span', { class: 'fp-hometxt' }, 'Editor PDF')));
     FP.menubar(el.menubar, menus());
+    // En pantallas estrechas los menús no caben: un único «Menú» con todos ellos como submenús
+    FP.menubar(el.menubar, { '☰ Menú': () => { const m = menus(); return Object.keys(m).map(k => ({ label: k, sub: m[k]() })); } });
+    el.menubar.lastChild.classList.add('mb-all');
     el.docname = h('div', { class: 'docname' });
     el.undoB = h('button', { class: 'ibtn', 'data-tip': 'Deshacer', 'data-key': 'Ctrl+Z', onclick: E.undo }, icon('undo'));
     el.redoB = h('button', { class: 'ibtn', 'data-tip': 'Rehacer', 'data-key': 'Ctrl+Y', onclick: E.redoFn }, icon('redo'));
     el.menubar.append(h('div', { class: 'sp' }), el.docname, el.undoB, el.redoB,
-      h('button', { class: 'btn sm pri', style: { marginLeft: '6px' }, onclick: () => E.saveDialog() }, icon('download', 's'), 'Guardar PDF'),
-      h('button', { class: 'ibtn', 'data-tip': 'Tema claro/oscuro', onclick: FP.toggleTheme }, icon('sun')));
+      h('button', { class: 'btn sm pri fp-save', style: { marginLeft: '6px' }, onclick: () => E.saveDialog() }, icon('download', 's'), h('span', null, 'Guardar'), h('span', { class: 'fp-savetxt' }, ' PDF')),
+      h('button', { class: 'ibtn fp-theme', 'data-tip': 'Tema claro/oscuro', onclick: FP.toggleTheme }, icon('sun')));
     el.optbar = h('div', { class: 'optbar' });
     el.toolbar = h('div', { class: 'toolbar' });
     TOOLS.forEach(t => {
@@ -310,6 +313,7 @@
     E.S.sources.forEach(s => { PO.closePdf(s.pdfjs); s.lib = null; });
     Object.values(E.S.assets || {}).forEach(a => { if (a.url) URL.revokeObjectURL(a.url); });
     if (el.pages) el.pages.querySelectorAll('canvas').forEach(c => { c.width = c.height = 0; });
+    thumbCache.forEach(c => { c.width = 0; }); thumbCache.clear();
   };
   E.afterLoad = function () {
     FP.$$('[data-tool]', el.toolbar).forEach(b => b.disabled = false);
@@ -415,23 +419,27 @@
     const p = E.page(box.dataset.id); if (!p) return; const key = box._key; const src = E.src(p.src);
     const jp = await E.jsPage(src, p.idx); const d = E.dims(p); const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const vp = jp.getViewport({ scale: E.pxPerPt() * dpr, rotation: d.R });
-    if (vp.width * vp.height > 40e6) { const k = Math.sqrt(40e6 / (vp.width * vp.height)); vp.scale *= k; }
-    const c = FP.canvas(vp.width, vp.height); c.className = 'pc';
+    // límite de píxeles por lienzo: Safari de iPhone/iPad no dibuja lienzos de más de ~16,7 MP (la página saldría en blanco al hacer zoom)
+    const maxPx = FP.coarse ? 9e6 : 30e6; let rvp = vp;
+    if (vp.width * vp.height > maxPx) rvp = jp.getViewport({ scale: E.pxPerPt() * dpr * Math.sqrt(maxPx / (vp.width * vp.height)), rotation: d.R });
+    const c = FP.canvas(rvp.width, rvp.height); c.className = 'pc';
     const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
     if (box._task) try { box._task.cancel(); } catch (e) { }
     const lib = await FP.lib.pdfjs();
-    const task = jp.render({ canvasContext: cx, canvas: c, viewport: vp, annotationMode: lib.AnnotationMode.ENABLE_FORMS }); box._task = task;
+    const task = jp.render({ canvasContext: cx, canvas: c, viewport: rvp, annotationMode: lib.AnnotationMode.ENABLE_FORMS }); box._task = task;
     try { await task.promise; } catch (e) { if (e && e.name === 'RenderingCancelledException') return; throw e; }
     if (box._key !== key) return;
     const old = box.querySelector('canvas.pc'); if (old) { old.width = old.height = 0; old.remove(); }
     box.insertBefore(c, box.firstChild); box._rendered = true;
     // descargar páginas lejanas para ahorrar memoria
-    const all = Array.from(el.pages.children).filter(b => b._rendered); if (all.length > 14) all.filter(b => !b._vis && b !== box).slice(0, all.length - 14).forEach(b => { const cc = b.querySelector('canvas.pc'); if (cc) { cc.width = cc.height = 0; cc.remove(); } b._rendered = false; });
+    const keep = FP.coarse ? 6 : 14; const all = Array.from(el.pages.children).filter(b => b._rendered); if (all.length > keep) all.filter(b => !b._vis && b !== box).slice(0, all.length - keep).forEach(b => { const cc = b.querySelector('canvas.pc'); if (cc) { cc.width = cc.height = 0; cc.remove(); } b._rendered = false; });
   }
   function onScroll() {
     if (!E.S || E.mode !== 'view' || !el.pages) return;
     const mid = el.work.scrollTop + el.work.clientHeight / 3; let cur = 0;
     for (let i = 0; i < el.pages.children.length; i++) { const b = el.pages.children[i]; if (b.offsetTop <= mid) cur = i; else break; }
+    // al final del documento la última página puede no llegar al tercio superior: se toma la última
+    if (el.work.scrollTop > 0 && el.work.scrollTop + el.work.clientHeight >= el.work.scrollHeight - 2) cur = el.pages.children.length - 1;
     if (cur !== E.S.cur) { E.S.cur = cur; updateStatus(); highlightThumb(); renderPageNav(); }
   }
   E.goto = function (i, smooth) {
@@ -614,7 +622,7 @@
       else if (tool.startsWith('f_')) { const ft = tool.slice(2); const n = E.S.pages.reduce((a, q) => a + q.objs.filter(o => o.type === 'field').length, 0) + 1; newObj(p, { type: 'field', ftype: ft, x, y, w, h: hh, name: { text: 'texto', checkbox: 'casilla', radio: 'opcion', dropdown: 'lista' }[ft] + n, group: ft === 'radio' ? 'grupo1' : undefined, options: ft === 'dropdown' ? ['Opción 1', 'Opción 2', 'Opción 3'] : undefined, value: '' }, 'Campo de formulario'); E.showRight('props'); }
       else if (tool === 'placeimg' && E.pending) {
         const a = E.S.assets[E.pending.asset]; let iw, ih;
-        if (tiny) { const maxW = Math.min(p.w * .5, E.pending.sig ? 180 : p.w * .5); const s = Math.min(1, maxW / (a.w * .75)); iw = a.w * .75 * s; ih = a.h * .75 * s; x = start.x - iw / 2; y = start.y - ih / 2; }
+        if (tiny) { const maxW = Math.min(p.w * .5, E.pending.sig ? 180 : p.w * .5); const s = Math.min(1, maxW / (a.w * .75)); iw = a.w * .75 * s; ih = a.h * .75 * s; x = FP.clamp(start.x - iw / 2, 0, Math.max(0, p.w - iw)); y = FP.clamp(start.y - ih / 2, 0, Math.max(0, p.h - ih)); }
         else { const r = a.w / a.h; iw = w; ih = w / r; if (ih > hh && hh > 4) { ih = hh; iw = hh * r; } }
         newObj(p, { type: 'image', x, y, w: iw, h: ih, asset: E.pending.asset, opacity: 1, sig: !!E.pending.sig }, E.pending.sig ? 'Firma' : 'Imagen');
         if (!ev.shiftKey) { E.pending = null; E.setTool('select'); }
@@ -624,7 +632,7 @@
     ov.addEventListener('pointermove', mv); ov.addEventListener('pointerup', up); ov.addEventListener('pointercancel', up);
   }
   function simplify(pts, tol) { if (pts.length < 3) return pts; const out = [pts[0]]; for (let i = 1; i < pts.length - 1; i++) { const l = out[out.length - 1]; if (Math.hypot(pts[i][0] - l[0], pts[i][1] - l[1]) >= tol) out.push(pts[i]); } out.push(pts[pts.length - 1]); return out.map(p => [+p[0].toFixed(2), +p[1].toFixed(2)]); }
-  function newObj(p, o, label) { E.push(label || 'Añadir'); o.id = FP.uid(); p.objs.push(o); E.selId = o.id; E.renderProps(); return o; }
+  function newObj(p, o, label) { E.push(label || 'Añadir'); o.id = FP.uid(); p.objs.push(o); E.selId = o.id; E.renderProps(); renderOptbar(); updateStatus(); return o; }
   function startPan(e) { const w = el.work; const sx = e.clientX, sy = e.clientY, sl = w.scrollLeft, st = w.scrollTop; w.style.cursor = 'grabbing'; const mv = (ev) => { w.scrollLeft = sl - (ev.clientX - sx); w.scrollTop = st - (ev.clientY - sy); }; const up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); w.style.cursor = ''; }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); }
   function moveObj(o, dx, dy) {
     if (o.type === 'line') { o.x1 += dx; o.x2 += dx; o.y1 += dy; o.y2 += dy; }
@@ -665,7 +673,9 @@
     const t = d.querySelector('.txt'); if (!t || t.isContentEditable) return;
     E.editing = o.id; t.contentEditable = 'true'; t.style.whiteSpace = 'pre';
     const focusSel = () => { t.focus(); const range = document.createRange(); range.selectNodeContents(t); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range); };
-    focusSel(); let armed = true; setTimeout(() => { if (armed && t.isConnected && document.activeElement !== t) focusSel(); }, 0); setTimeout(() => { if (armed && t.isConnected && document.activeElement !== t) focusSel(); armed = false; }, 120);
+    focusSel(); let armed = true;
+    // iPhone/iPad solo abren el teclado si el foco llega dentro del gesto (al levantar el dedo), no en pointerdown
+    if (FP.coarse) document.addEventListener('pointerup', () => { if (t.isConnected && t.isContentEditable && document.activeElement !== t) focusSel(); }, { once: true, capture: true }); setTimeout(() => { if (armed && t.isConnected && document.activeElement !== t) focusSel(); }, 0); setTimeout(() => { if (armed && t.isConnected && document.activeElement !== t) focusSel(); armed = false; }, 120);
     const before = snap(); const orig = o.text;
     t.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Escape') { t.blur(); } if (ev.key === 'Enter' && !ev.shiftKey && !ev.ctrlKey) { ev.preventDefault(); document.execCommand('insertLineBreak'); } });
     t.addEventListener('paste', (ev) => { ev.preventDefault(); document.execCommand('insertText', false, (ev.clipboardData || window.clipboardData).getData('text')); });
@@ -680,7 +690,7 @@
       if (!f) return;
       if (!txt.trim()) { f.p.objs = f.p.objs.filter(x => x.id !== o.id && x.id !== o.link); E.selId = null; }
       else if (txt !== orig) { o.text = txt; if (!fresh) { E.hist.push({ label: 'Editar texto', s: before }); E.redo = []; } }
-      E.changed(); E.redrawPage(f.p); E.renderProps();
+      E.changed(); E.redrawPage(f.p); E.renderProps(); renderOptbar();
     };
     t.addEventListener('blur', onBlur); E._commitEdit = () => onBlur(null, true);
   }
@@ -697,10 +707,10 @@
       '-', { label: 'Eliminar', icon: 'trash', key: 'Supr', action: () => E.deleteObj() }]);
   }
   function arrange(dir) { const f = E.findObj(E.selId); if (!f) return; E.push('Organizar'); const a = f.p.objs; a.splice(a.indexOf(f.o), 1); dir > 0 ? a.push(f.o) : a.unshift(f.o); E.redrawPage(f.p); }
-  E.deleteObj = function () { const f = E.findObj(E.selId); if (!f) return; E.push('Eliminar objeto'); f.p.objs = f.p.objs.filter(x => x.id !== f.o.id && !(f.o.link && x.id === f.o.link)); E.selId = null; E.redrawPage(f.p); E.renderProps(); };
-  E.duplicateObj = function () { const f = E.findObj(E.selId); if (!f) return; E.push('Duplicar objeto'); const c = JSON.parse(JSON.stringify(f.o)); c.id = FP.uid(); delete c.link; moveObj(c, 12, 12); if (c.type === 'field') c.name += '_2'; f.p.objs.push(c); E.selId = c.id; E.redrawPage(f.p); E.renderProps(); };
+  E.deleteObj = function () { const f = E.findObj(E.selId); if (!f) return; E.push('Eliminar objeto'); f.p.objs = f.p.objs.filter(x => x.id !== f.o.id && !(f.o.link && x.id === f.o.link)); E.selId = null; E.redrawPage(f.p); E.renderProps(); renderOptbar(); };
+  E.duplicateObj = function () { const f = E.findObj(E.selId); if (!f) return; E.push('Duplicar objeto'); const c = JSON.parse(JSON.stringify(f.o)); c.id = FP.uid(); delete c.link; moveObj(c, 12, 12); if (c.type === 'field') c.name += '_2'; f.p.objs.push(c); E.selId = c.id; E.redrawPage(f.p); E.renderProps(); renderOptbar(); };
   E.copyObj = () => { const f = E.findObj(E.selId); if (f) { E.clip = JSON.parse(JSON.stringify(f.o)); FP.toast('Objeto copiado'); } };
-  E.pasteObj = () => { if (!E.clip) return; const p = E.curPage(); E.push('Pegar'); const c = JSON.parse(JSON.stringify(E.clip)); c.id = FP.uid(); delete c.link; moveObj(c, 10, 10); p.objs.push(c); E.selId = c.id; E.redrawPage(p); E.renderProps(); };
+  E.pasteObj = () => { if (!E.clip) return; const p = E.curPage(); E.push('Pegar'); const c = JSON.parse(JSON.stringify(E.clip)); c.id = FP.uid(); delete c.link; moveObj(c, 10, 10); p.objs.push(c); E.selId = c.id; E.redrawPage(p); E.renderProps(); renderOptbar(); };
   function nudge(dx, dy) { const f = E.findObj(E.selId); if (!f) return; if (!E._nudgeT) E.push('Mover'); clearTimeout(E._nudgeT); E._nudgeT = setTimeout(() => E._nudgeT = null, 600); moveObj(f.o, dx, dy); E.redrawPage(f.p); }
 
   /* ---------- notas y enlaces ---------- */
@@ -864,16 +874,17 @@
     if (!nav) { nav = h('div', { class: 'pnav', style: { display: 'flex', alignItems: 'center', gap: '4px' } }); el.optbar.appendChild(nav); }
     nav.innerHTML = '';
     const pi = h('input', { type: 'number', value: E.S.cur + 1, min: 1, max: E.S.pages.length, style: { width: '52px' }, onchange: (e) => E.goto(+e.target.value - 1) });
-    nav.append(h('button', { class: 'ibtn', 'data-tip': 'Página anterior', onclick: () => E.goto(E.S.cur - 1) }, icon('chevu')), pi, h('span', { class: 'fp-muted small' }, '/ ' + E.S.pages.length), h('button', { class: 'ibtn', 'data-tip': 'Página siguiente', onclick: () => E.goto(E.S.cur + 1) }, icon('chevd')),
-      h('div', { class: 'sep' }), h('button', { class: 'ibtn', 'data-tip': 'Alejar', onclick: () => E.setZoom(E.S.zoom / 1.25) }, icon('zoomout')),
+    nav.append(h('button', { class: 'ibtn mobonly', 'data-tip': 'Miniaturas, búsqueda y elementos', onclick: () => { el.right.classList.remove('mob'); el.left.classList.toggle('mob'); } }, icon('pages')),
+      h('button', { class: 'ibtn mobonly', 'data-tip': 'Propiedades, formulario y sellos', onclick: () => { el.left.classList.remove('mob'); el.right.classList.toggle('mob'); } }, icon('settings')),
+      h('button', { class: 'ibtn', 'data-tip': 'Página anterior', onclick: () => E.goto(E.S.cur - 1) }, icon('chevu')), pi, h('span', { class: 'fp-muted small' }, '/ ' + E.S.pages.length), h('button', { class: 'ibtn', 'data-tip': 'Página siguiente', onclick: () => E.goto(E.S.cur + 1) }, icon('chevd')),
+      h('div', { class: 'sep' }), h('button', { class: 'ibtn deskonly', 'data-tip': 'Alejar', onclick: () => E.setZoom(E.S.zoom / 1.25) }, icon('zoomout')),
       h('select', { onchange: (e) => { const v = e.target.value; if (v === 'page' || v === 'width') E.fit(v); else E.setZoom(+v); } }, [['', Math.round(E.S.zoom * 100) + ' %'], [.5, '50 %'], [.75, '75 %'], [1, '100 %'], [1.25, '125 %'], [1.5, '150 %'], [2, '200 %'], [3, '300 %'], [4, '400 %'], ['page', 'Ajustar página'], ['width', 'Ajustar ancho']].map(([v, l]) => h('option', { value: v }, l))),
-      h('button', { class: 'ibtn', 'data-tip': 'Acercar', onclick: () => E.setZoom(E.S.zoom * 1.25) }, icon('zoomin')),
-      h('button', { class: 'ibtn', 'data-tip': 'Ajustar a la página', onclick: () => E.fit('page') }, icon('fit')), h('button', { class: 'ibtn', 'data-tip': 'Ajustar al ancho', onclick: () => E.fit('width') }, icon('fitw')),
+      h('button', { class: 'ibtn deskonly', 'data-tip': 'Acercar', onclick: () => E.setZoom(E.S.zoom * 1.25) }, icon('zoomin')),
+      h('button', { class: 'ibtn deskonly', 'data-tip': 'Ajustar a la página', onclick: () => E.fit('page') }, icon('fit')), h('button', { class: 'ibtn', 'data-tip': 'Ajustar al ancho', onclick: () => E.fit('width') }, icon('fitw')),
       h('button', { class: 'ibtn', 'data-tip': 'Organizar páginas', onclick: () => E.setMode(E.mode === 'organize' ? 'view' : 'organize') }, icon('grid')),
-      h('button', { class: 'ibtn', 'data-tip': 'Pantalla completa', onclick: () => E.fullscreen() }, icon('full')),
-      h('button', { class: 'ibtn mobonly', 'data-tip': 'Miniaturas y marcadores', onclick: () => { el.right.classList.remove('mob'); el.left.classList.toggle('mob'); } }, icon('grid')),
-      h('button', { class: 'ibtn mobonly', 'data-tip': 'Propiedades', onclick: () => { el.left.classList.remove('mob'); el.right.classList.toggle('mob'); } }, icon('menu')));
+      fsOK() ? h('button', { class: 'ibtn deskonly', 'data-tip': 'Pantalla completa', onclick: () => E.fullscreen() }, icon('full')) : null);
   }
+  const fsOK = () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
   function updateStatus() {
     if (!E.S || !el.status) return; const p = E.curPage(); if (!p) { el.status.textContent = 'Documento vacío'; return; } const d = E.dims(p);
     el.status.innerHTML = '';
@@ -889,6 +900,7 @@
     if (!E.S) return;
     el.ltabs.innerHTML = '';
     [['pages', 'Páginas'], ['find', 'Buscar'], ['list', 'Elementos']].forEach(([k, l]) => el.ltabs.appendChild(h('div', { class: 'tb' + (E.leftTab === k ? ' on' : ''), onclick: () => E.showLeft(k) }, l)));
+    el.ltabs.appendChild(closeBtn(el.left));
     el.lbody.innerHTML = '';
     if (E.leftTab === 'pages') renderThumbs(el.lbody, 120, false);
     else if (E.leftTab === 'find') renderFind();
@@ -896,6 +908,9 @@
     if (E.rightTab === 'stamps' || E.rightTab === 'form') E.renderProps();
     updateStatus();
   };
+  /** Botón para cerrar un panel lateral en el móvil (allí los paneles se superponen a la página) */
+  const closeBtn = (panel) => h('button', { class: 'ibtn mobonly fp-close', 'data-tip': 'Cerrar panel', onclick: () => panel.classList.remove('mob') }, icon('x'));
+  const narrow = () => matchMedia('(max-width:640px)').matches;
   const thumbIOs = {};
   function renderThumbs(container, width, grid) {
     const wrap = h('div', { class: grid ? 'organizer' : 'thumbs' }); container.appendChild(wrap);
@@ -911,7 +926,7 @@
         else if (e.shiftKey) { const a = E.S.cur, b = i; for (let k = Math.min(a, b); k <= Math.max(a, b); k++) E.selPages.add(E.S.pages[k].id); }
         else { E.selPages = new Set([p.id]); }
         E.S.cur = i; FP.$$('.thumb', wrap).forEach(x => { x.classList.toggle('sel', E.selPages.has(x.dataset.id)); x.classList.toggle('cur', x.dataset.id === p.id); });
-        if (!grid) E.goto(i, true); updateStatus();
+        if (!grid) { E.goto(i, true); if (narrow() && !e.ctrlKey && !e.metaKey && !e.shiftKey) el.left.classList.remove('mob'); } updateStatus();
       });
       t.addEventListener('dblclick', () => { if (grid) { E.setMode('view'); E.goto(i); } });
       t.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!E.selPages.has(p.id)) { E.selPages = new Set([p.id]); E.S.cur = i; FP.$$('.thumb', wrap).forEach(x => x.classList.toggle('sel', E.selPages.has(x.dataset.id))); } pageMenu(e); });
@@ -928,12 +943,20 @@
       wrap.appendChild(t); thumbIO.observe(t);
     });
   }
+  // caché de miniaturas: cada cambio vuelve a pintar el panel y antes se renderizaban de nuevo todas con PDF.js
+  const thumbCache = new Map();
   async function renderThumb(t, width) {
-    const p = E.page(t.dataset.id); if (!p) return; const src = E.src(p.src); const jp = await E.jsPage(src, p.idx); const d = E.dims(p);
-    const vp = jp.getViewport({ scale: (t._w / d.W) * Math.min(2, devicePixelRatio || 1), rotation: d.R });
-    const c = FP.canvas(vp.width, vp.height); c.style.width = t._w + 'px'; c.style.height = t._h + 'px';
-    const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
-    try { await jp.render({ canvasContext: cx, canvas: c, viewport: vp }).promise; } catch (e) { return; }
+    const p = E.page(t.dataset.id); if (!p) return; const d = E.dims(p);
+    const key = p.src + ':' + p.idx + ':' + d.R + ':' + Math.round(t._w); let src = thumbCache.get(key);
+    if (src) { thumbCache.delete(key); thumbCache.set(key, src); }
+    else {
+      const jp = await E.jsPage(E.src(p.src), p.idx);
+      const vp = jp.getViewport({ scale: (t._w / d.W) * Math.min(2, devicePixelRatio || 1), rotation: d.R });
+      src = FP.canvas(vp.width, vp.height); const sx = src.getContext('2d'); sx.fillStyle = '#fff'; sx.fillRect(0, 0, src.width, src.height);
+      try { await jp.render({ canvasContext: sx, canvas: src, viewport: vp }).promise; } catch (e) { return; }
+      thumbCache.set(key, src); if (thumbCache.size > (FP.coarse ? 60 : 200)) { const k0 = thumbCache.keys().next().value; thumbCache.get(k0).width = 0; thumbCache.delete(k0); }
+    }
+    const c = FP.canvas(src.width, src.height); c.style.width = t._w + 'px'; c.style.height = t._h + 'px'; c.getContext('2d').drawImage(src, 0, 0);
     const ph = t.querySelector('.ph'); if (ph) ph.replaceWith(c);
   }
   function highlightThumb() { FP.$$('.thumb', el.lbody).forEach(t => t.classList.toggle('cur', t.dataset.id === (E.curPage() || {}).id)); const c = FP.$('.thumb.cur', el.lbody); if (c && E.leftTab === 'pages') { const r = c.getBoundingClientRect(), pr = el.lbody.getBoundingClientRect(); if (r.top < pr.top || r.bottom > pr.bottom) c.scrollIntoView({ block: 'nearest' }); } }
@@ -954,6 +977,7 @@
     el.work.innerHTML = '';
     const bar = h('div', { class: 'optbar', style: { position: 'sticky', top: 0, zIndex: 3, flexWrap: 'wrap', whiteSpace: 'normal' } }, h('span', { class: 'ttl' }, icon('grid', 's'), 'Organizar páginas'), h('span', { class: 'fp-muted small' }, 'Arrastra para reordenar · Ctrl/Mayús para seleccionar varias · suelta archivos para insertarlos'),
       h('div', { style: { flex: 1 } }),
+      h('button', { class: 'btn sm', 'data-tip': 'Mover antes (también en el móvil, donde no se puede arrastrar)', onclick: () => E.movePagesBy(-1) }, icon('chevl', 's'), 'Antes'), h('button', { class: 'btn sm', 'data-tip': 'Mover después', onclick: () => E.movePagesBy(1) }, icon('chevr', 's'), 'Después'),
       h('button', { class: 'btn sm', onclick: () => E.rotatePages(-90) }, icon('rotl', 's'), 'Izq.'), h('button', { class: 'btn sm', onclick: () => E.rotatePages(90) }, icon('rotr', 's'), 'Der.'),
       h('button', { class: 'btn sm', onclick: () => E.duplicatePages() }, icon('copy', 's'), 'Duplicar'), h('button', { class: 'btn sm', onclick: () => E.insertBlank() }, icon('blank', 's'), 'En blanco'),
       h('button', { class: 'btn sm', onclick: () => E.exportSelected() }, icon('extract', 's'), 'Extraer'), h('button', { class: 'btn sm danger', onclick: () => E.deletePages() }, icon('trash', 's'), 'Eliminar'),
@@ -1271,6 +1295,7 @@
   E.renderProps = function () {
     if (!E.S || !el.rbody) return;
     el.rtabs.innerHTML = ''; [['props', 'Propiedades'], ['form', 'Formulario'], ['stamps', 'Sellos']].forEach(([k, l]) => el.rtabs.appendChild(h('div', { class: 'tb' + (E.rightTab === k ? ' on' : ''), onclick: () => E.showRight(k) }, l)));
+    el.rtabs.appendChild(closeBtn(el.right));
     el.rbody.innerHTML = '';
     if (E.rightTab === 'form') return renderFormPanel();
     if (E.rightTab === 'stamps') return renderStamps();
@@ -1464,8 +1489,10 @@
   async function projectBlob() {
     const JSZip = await FP.lib.jszip(); const z = new JSZip();
     const used = new Set(E.S.pages.map(p => p.src));
-    const assets = {}; Object.values(E.S.assets).forEach(a => { assets[a.id] = { id: a.id, type: a.type, w: a.w, h: a.h }; z.file('assets/' + a.id + '.' + a.type, a.bytes); });
-    const srcs = E.S.sources.filter(s => used.has(s.id)); srcs.forEach(s => z.file('sources/' + s.id + '.pdf', s.bytes));
+    // PDF e imágenes ya van comprimidos: se guardan sin recomprimir (mucho más rápido, sobre todo en el móvil y en el autoguardado)
+    const STORE = { compression: 'STORE' };
+    const assets = {}; Object.values(E.S.assets).forEach(a => { assets[a.id] = { id: a.id, type: a.type, w: a.w, h: a.h }; z.file('assets/' + a.id + '.' + a.type, a.bytes, STORE); });
+    const srcs = E.S.sources.filter(s => used.has(s.id)); srcs.forEach(s => z.file('sources/' + s.id + '.pdf', s.bytes, STORE));
     z.file('project.json', JSON.stringify({ app: 'YO AMO EL PEDEFE', kind: 'pdf', version: 1, name: E.S.name, pages: E.S.pages, stamps: E.S.stamps, meta: E.S.meta, formValues: E.S.formValues, sources: srcs.map(s => ({ id: s.id, name: s.name })), assets }));
     return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } });
   }
@@ -1499,7 +1526,13 @@
     try { const b = await PO.exportBytes(E, { pageIds: [E.curPage().id], noSecurity: true }); const items = await PO.renderBytesToImages(b, { format: 'png', dpi: +v.dpi, base: FP.baseName(E.S.name) + '_p' + (E.S.cur + 1) }, pr); pr.close(); FP.download(items[0].blob, FP.baseName(E.S.name) + '_pagina' + (E.S.cur + 1) + '.png'); }
     catch (e) { pr.close(); FP.error(e); }
   };
-  E.fullscreen = () => { if (document.fullscreenElement) document.exitFullscreen(); else (el.root.requestFullscreen ? el.root.requestFullscreen() : null); };
+  E.fullscreen = () => {
+    const d = document, r = el.root;
+    if (d.fullscreenElement || d.webkitFullscreenElement) return (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    const fn = r.requestFullscreen || r.webkitRequestFullscreen;
+    if (!fn) return FP.toast('Este navegador no permite la pantalla completa (en iPhone, instala la web como app para verla a pantalla completa).', 'warn', 6000);
+    try { const p = fn.call(r); if (p && p.catch) p.catch(() => FP.toast('No se pudo activar la pantalla completa', 'warn')); } catch (e) { FP.toast('No se pudo activar la pantalla completa', 'warn'); }
+  };
 
   function historyDialog() {
     const list = h('div', { class: 'list-b hist' });
