@@ -22,8 +22,8 @@ El usuario es el dueño (uso personal). Habla español: escribe en español la i
 Los cambios que solo tocan documentación para agentes (`AGENTS.md`, `CLAUDE.md`, `docs/`) no cambian la versión de la web.
 
 ## Git
-- Hay **una rama por versión** (`1.8.0`, `1.9.0`, `1.10.0`, `1.10.1`…), publicadas en `origin`. La rama principal es `main`.
-- Para una versión nueva, crea la rama con su número a partir de la última versión y trabaja en ella.
+- Se trabaja **solo en la rama `main`**: es la única rama, la que se publica en GitHub Pages (https://amlapasion.github.io/yoamopedefe/) y la que usan Codex y Claude Code.
+- No se crean ramas por versión: la versión se lleva en `CHANGELOG` (y en `VERSION` de `sw.js`). Cada `git push` a `main` publica la web en unos minutos.
 - Haz commit o push **solo si el usuario lo pide**. Nunca reescribas historia publicada (`push --force`, `rebase` de ramas remotas).
 - Mensajes de commit en español, breves y descriptivos.
 
