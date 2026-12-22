@@ -143,6 +143,28 @@ main{padding:14px 20px}
  .tool{padding:9px 10px}.tool i{width:34px;height:34px;font-size:18px;border-radius:10px}.tool b{font-size:13.5px}.tool span{font-size:11.5px}
  .cat h2{font-size:13.5px;margin:12px 0 6px}
 }
+
+/* ===== Interior de las herramientas compacto (1.10.3) ===== */
+.top{gap:8px}.top h2{font-size:19px}
+.top+.muted,.muted{margin:2px 0 10px;font-size:13.5px}
+.btn{padding:7px 13px;font-size:14px;border-radius:10px}
+.drop{padding:20px 14px;margin-bottom:10px;border-radius:16px}.drop strong{font-size:16px}
+.row{padding:6px 10px;margin:5px 0;font-size:14px;border-radius:10px}.row .btn{padding:5px 10px;font-size:13px}
+.opts{gap:9px 12px;margin:9px 0}.opts label{font-size:13px;gap:3px}
+.opts input,.opts select,.opts textarea{padding:6px 8px;font-size:14px}.opts textarea{min-height:130px}
+.bar{gap:6px;margin:8px 0}.bar input{padding:6px 8px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;margin:8px 0}
+.pg{padding:5px;font-size:11.5px}.th{height:124px}
+.est{padding:3px 12px;font-size:13px}
+#res h2{margin:16px 0 8px;font-size:17px}
+.opts input[type=checkbox],.opts input[type=radio]{min-height:0!important;padding:0;width:16px;height:16px;margin:0 6px 0 0;vertical-align:-3px}
+.opts label:has(input[type=checkbox]),.opts label:has(input[type=radio]){color:var(--ink);justify-content:center}
+@media(max-width:600px){
+ .btn,.opts input,.opts select{min-height:40px}
+ .drop{padding:16px 12px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:7px}.th{height:108px}
+ .opts{gap:8px}
+}
 </style>
 </head><body>
 <div id="pbw"><div id="pb"></div></div>
@@ -246,7 +268,7 @@ function renderTool(id){camStop();const t=T.find(x=>x.id==id);(S.files||[]).forE
  inp.onchange=go(async()=>{await addFiles(inp.files);inp.value=''});
  dz.ondragover=e=>{e.preventDefault();dz.classList.add('ov')};dz.ondragleave=()=>dz.classList.remove('ov');
  dz.ondrop=go(async e=>{e.preventDefault();dz.classList.remove('ov');await addFiles(e.dataTransfer.files)});
- const opts=H('div',{class:'opts',id:'opts'});if(O[t.k]){opts.innerHTML=typeof O[t.k]=='function'?O[t.k]():'';opts.oninput=()=>{t.k=='compress'&&updEst();t.k=='sign'&&(signMode(),SG.place&&SG.place())};if(t.k=='num')setTimeout(()=>{$('#o_pv').onclick=numPrev},0);if(t.k=='sign')setTimeout(()=>{if(MOB!='pc'&&$('#o_sm'))$('#o_sm').value='m';signMode()},0);if(t.k=='imgconv')setTimeout(webpUI,0);if(PV[t.k]){setTimeout(PV[t.k],0);opts.addEventListener('input',()=>PV[t.k]())}}
+ const opts=H('div',{class:'opts',id:'opts'});if(O[t.k]){opts.innerHTML=typeof O[t.k]=='function'?O[t.k]():'';opts.oninput=()=>{t.k=='compress'&&updEst();t.k=='sign'&&(signMode(),SG.place&&SG.place())};if(t.k=='num')setTimeout(()=>{if($('#o_pv'))$('#o_pv').onclick=numPrev},0);if(t.k=='sign')setTimeout(()=>{if(MOB!='pc'&&$('#o_sm'))$('#o_sm').value='m';signMode()},0);if(t.k=='imgconv')setTimeout(webpUI,0);if(PV[t.k]){setTimeout(()=>{if(S.t==t&&opts.isConnected)PV[t.k]()},0);opts.addEventListener('input',()=>PV[t.k]())}}
  m.append(H('div',{class:'top'},H('button',{class:'btn',onclick:goHome},'← Volver'),H('h2',{},t.i+' '+t.n),H('button',{class:'btn',onclick:()=>{renderTool(id);scrollTo(0,0)}},'Borrar y empezar de nuevo')),
   H('p',{class:'muted'},t.d),...(t.cam?[camUI()]:[]),dz,H('div',{id:'files'}),opts,H('div',{class:'bar',id:'bar'}),H('div',{class:'grid',id:'grid'}),
   H('div',{id:'act'},...(t.act?[H('button',{class:'btn pri',id:'go',onclick:go(run)},t.act)]:[]),H('div',{id:'st'})),H('div',{id:'res'}));
@@ -816,6 +838,7 @@ function mobInit(){const o=$('#m_open');if(!o||o._i)return;o._i=1;
 /* Criterio: MAYOR = cambio incompatible · MENOR = herramienta o función nueva · PARCHE = corrección.
    Al modificar el proyecto, añade una entrada AL PRINCIPIO de CHANGELOG: el pie de página y la versión interna salen de ahí. */
 const CHANGELOG=[
+ ['1.10.3','Interior de las herramientas más compacto: zona de arrastre, opciones, botones, lista de archivos y miniaturas ocupan menos. Casillas de opciones alineadas en el móvil. Corrección: aviso de error al cambiar muy rápido de herramienta'],
  ['1.10.2','Portada más compacta (Editor PDF avanzado y tarjetas más pequeñas). Editor en móvil: menú único «☰ Menú», botón «Guardar» siempre visible, paneles con botón de cerrar y botones para abrirlos al principio de la barra, mover páginas sin arrastrar, teclado al añadir texto en iPhone, proyectos .pedefe seleccionables en iPhone/Android y páginas que ya no salen en blanco al hacer mucho zoom. Correcciones: la barra de opciones y el contador de elementos se actualizan al crear, borrar o deshacer; imágenes colocadas dentro de la página; pantalla completa avisa si no es posible. Más rápido: miniaturas en caché, autoguardado y proyectos sin recomprimir. «Dividir PDF» propone intervalos según las páginas del documento'],
  ['1.10.1','Móvil: el selector de archivos del editor ya no descarta la elección y los menús responden al toque (iPhone/iPad). OCR: línea de carga con fases, porcentaje y segundos, tiempos máximos con alternativa y menos memoria con fotos grandes. Avisos visibles de errores'],
  ['1.10.0','App instalable (PWA, también sin conexión). OCR mucho más preciso (modelos best, corrección de sombras y contraste, enderezado y giro automático, modo máxima precisión). Escaneo con cámara a OCR. Editor PDF usable con el dedo (arrastrar, pellizcar, editar texto al tocar)'],

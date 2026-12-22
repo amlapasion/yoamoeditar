@@ -1,6 +1,6 @@
 /* YO AMO EL PEDEFE · service worker: permite instalar la app y usarla sin conexión.
    Sube VERSION al publicar cambios para renovar la caché. */
-const VERSION = '1.10.2';
+const VERSION = '1.10.3';
 const CACHE = 'pedefe-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/favicon-32.png',
   'lib/ocr-engine.js', 'vendor/pdf-lib.min.js', 'vendor/jszip.min.js', 'vendor/pdfjs/pdf.js', 'vendor/pdfjs/pdf.worker.js',

@@ -2,7 +2,7 @@
 
 Este archivo es la **fuente única de instrucciones** para cualquier agente que trabaje en el proyecto: **Codex (ChatGPT)** lo lee automáticamente como `AGENTS.md`, y **Claude Code** lo carga a través de `CLAUDE.md`. Si cambias una regla, cámbiala aquí.
 
-Web de herramientas PDF al estilo iLovePDF que funciona **solo en el navegador**. Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.10.2**.
+Web de herramientas PDF al estilo iLovePDF que funciona **solo en el navegador**. Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.10.3**.
 
 El usuario es el dueño (uso personal). Habla español: escribe en español la interfaz, los mensajes, los comentarios del código, los mensajes de commit y el LEEME.
 
@@ -89,3 +89,4 @@ Está completo en `CHANGELOG` (`index.html`). Hitos:
 - **1.10.0:** PWA, OCR mejorado, escáner con cámara y editor táctil.
 - **1.10.1:** arreglos para móvil.
 - **1.10.2:** portada compacta y editor revisado (móvil, velocidad, correcciones).
+- **1.10.3:** interior de las herramientas más compacto.

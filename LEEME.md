@@ -1,4 +1,4 @@
-# YO AMO EL PEDEFE 1.10.2
+# YO AMO EL PEDEFE 1.10.3
 
 Herramientas PDF gratis en el navegador, con un **Editor PDF avanzado integrado** (procedente de FOTOPEA). Todo se procesa en tu equipo.
 
@@ -88,4 +88,9 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
 - **Velocidad:** las miniaturas se guardan en caché; el autoguardado y los proyectos no recomprimen el PDF ni las imágenes.
 - **Dividir PDF:** propone intervalos según las páginas del documento.
 - **Pruebas:** `tests/crear-pdf-prueba.js` genera un PDF de prueba en `tests/out/` (con Node: `node tests/crear-pdf-prueba.js`).
+
+## Cambios 1.10.3
+- **Herramientas más compactas por dentro:** zona de arrastre, opciones, botones, lista de archivos y miniaturas de páginas ocupan menos espacio.
+- En el móvil, las casillas de opciones quedan alineadas con su texto.
+- Corregido un aviso de error que podía salir al cambiar muy rápido de herramienta.
 
