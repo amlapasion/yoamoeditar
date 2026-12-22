@@ -1,4 +1,4 @@
-# YO AMO EL PEDEFE 1.10.1
+# YO AMO EL PEDEFE 1.10.2
 
 Herramientas PDF gratis en el navegador, con un **Editor PDF avanzado integrado** (procedente de FOTOPEA). Todo se procesa en tu equipo.
 
@@ -74,3 +74,18 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
 - OCR: línea de carga con fases, porcentaje y segundos; tiempos máximos con alternativa a los modelos estándar; menos memoria con fotos grandes (límite ~2600 px de lado largo en móvil).
 - Avisos visibles de errores inesperados (útil en móvil, sin consola).
 - `sw.js` (VERSION 1.10.1): las librerías de CDN se guardan siempre en modo CORS.
+
+## Cambios 1.10.2 (revisión general)
+- **Portada más compacta:** el bloque del Editor PDF avanzado es más pequeño y horizontal, y las tarjetas de herramientas ocupan menos.
+- **Editor en el móvil:**
+  - Un único botón «☰ Menú» con todos los menús, y «Guardar» siempre visible.
+  - Los botones de miniaturas y propiedades están al principio de la barra; los paneles tienen botón de cerrar y se cierran al elegir una miniatura.
+  - En «Organizar páginas» hay botones «Antes» y «Después» para mover páginas sin arrastrar.
+  - Al añadir texto se abre el teclado en iPhone/iPad.
+  - Los proyectos `.pedefe` se pueden elegir en el selector de iPhone/Android.
+  - Las páginas ya no salen en blanco al hacer mucho zoom (límite de memoria de los lienzos en iPhone).
+- **Correcciones del editor:** la barra de opciones y el contador de elementos se actualizan al crear, borrar o deshacer; las imágenes se colocan dentro de la página; la pantalla completa avisa si el navegador no la permite.
+- **Velocidad:** las miniaturas se guardan en caché; el autoguardado y los proyectos no recomprimen el PDF ni las imágenes.
+- **Dividir PDF:** propone intervalos según las páginas del documento.
+- **Pruebas:** `tests/crear-pdf-prueba.js` genera un PDF de prueba en `tests/out/` (con Node: `node tests/crear-pdf-prueba.js`).
+

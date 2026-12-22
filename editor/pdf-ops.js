@@ -716,7 +716,7 @@
       const d = await PDFDocument.load(bytes, { ignoreEncryption: true, throwOnInvalidObject: false, updateMetadata: false });
       const nd = await PDFDocument.create(); const cp = await nd.copyPages(d, d.getPageIndices()); cp.forEach(p => nd.addPage(p));
       if (!nd.getPageCount()) throw new Error('sin páginas');
-      const out = await nd.save({ useObjectStreams: true }); await PO.openPdfjs(out); return { bytes: out, method: 'estructura reconstruida (vectorial)' };
+      const out = await nd.save({ useObjectStreams: true }); PO.closePdf(await PO.openPdfjs(out)); return { bytes: out, method: 'estructura reconstruida (vectorial)' };
     } catch (e) {
       console.warn('reparación vectorial falló', e);
       prog && prog.set(.4, 'Rasterizando con PDF.js (modo tolerante)…');

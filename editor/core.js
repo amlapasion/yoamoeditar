@@ -344,6 +344,9 @@
 
   /* ---------- Archivos ---------- */
   FP.pickFiles = (accept, multiple) => new Promise((res) => {
+    // iPhone/iPad (y algunos Android) desactivan en el selector los archivos con extensiones que no conocen (.pedefe, .fpdf):
+    // en táctil se quita el filtro y el tipo real se detecta después por la firma del archivo.
+    if (FP.coarse && /\.(pedefe|fpdf)/i.test(accept || '')) accept = '';
     // El input queda en el documento hasta que llegue 'change' o 'cancel': en móviles (sobre todo iPhone) el cambio puede tardar
     // y quitar el input antes hace que se pierda la elección. El truco del foco solo se usa con ratón (en móvil descartaba archivos).
     const i = FP.h('input', { type: 'file', accept: accept || '', multiple: !!multiple, style: { position: 'fixed', left: '-9999px', top: '0', width: '1px', height: '1px', opacity: '0' } });
@@ -355,7 +358,7 @@
   });
   FP.download = (blob, name) => {
     const url = URL.createObjectURL(blob); const a = FP.h('a', { href: url, download: name, style: { display: 'none' } });
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+    document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 0); setTimeout(() => URL.revokeObjectURL(url), 60000); // en iPhone la descarga puede leerse tarde
     FP.toast('Descargado: ' + name + ' (' + FP.fmtBytes(blob.size) + ')', 'ok');
   };
   FP.readBuf = (f) => f.arrayBuffer ? f.arrayBuffer() : new Response(f).arrayBuffer();
