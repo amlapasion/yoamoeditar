@@ -687,9 +687,10 @@
 
   /* ---------- OCR ---------- */
   PO.ocrPages = async function (E, pages, langs, dpi, prog) {
-    if (!window.PedefeOCR) await FP.loadScript('lib/ocr-engine.js');
+    if (!window.EditarOCR && !window.PedefeOCR) await FP.loadScript('lib/ocr-engine.js');
+    window.EditarOCR = window.EditarOCR || window.PedefeOCR; // copia antigua de lib/ en la caché del service worker
     prog.set(0, 'Descargando modelo de idioma (solo la primera vez)…');
-    const worker = await PedefeOCR.getWorker(langs.join('+'), (m) => { if (m.status && m.progress != null && prog.__cur != null) prog.set((prog.__cur + m.progress) / pages.length, `Página ${prog.__cur + 1} de ${pages.length}: ${m.status === 'recognizing text' ? 'reconociendo texto' : m.status}`); }, 3);
+    const worker = await EditarOCR.getWorker(langs.join('+'), (m) => { if (m.status && m.progress != null && prog.__cur != null) prog.set((prog.__cur + m.progress) / pages.length, `Página ${prog.__cur + 1} de ${pages.length}: ${m.status === 'recognizing text' ? 'reconociendo texto' : m.status}`); }, 3);
     const results = [];
     try {
       for (let k = 0; k < pages.length; k++) {
@@ -698,7 +699,7 @@
         const vp = jp.getViewport({ scale: dpi / 72, rotation: R });
         const c = FP.canvas(vp.width, vp.height); const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
         await jp.render({ canvasContext: cx, canvas: c, viewport: vp }).promise;
-        const data = await PedefeOCR.recognize(worker, c, { precision: 'normal', mode: 'doc', autoRotate: false });
+        const data = await EditarOCR.recognize(worker, c, { precision: 'normal', mode: 'doc', autoRotate: false });
         const sc = 72 / dpi; const words = [];
         (data.words || []).forEach(w => { if (w.conf < 20 || !w.text.trim()) return; const b = w.bbox; words.push({ text: w.text, x: b.x0 * sc, y: b.y0 * sc, w: (b.x1 - b.x0) * sc, h: (b.y1 - b.y0) * sc, conf: w.conf }); });
         results.push({ page: p, ocr: { r: p.rot, words, text: data.text, conf: data.conf } });

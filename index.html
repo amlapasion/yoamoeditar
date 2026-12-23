@@ -190,7 +190,7 @@ main{padding:14px 20px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="vendor/pdf-lib.min.js"></script>
 <script src="vendor/jszip.min.js"></script>
-<script src="lib/ocr-engine.js"></script>
+<script src="lib/ocr-engine.js"></script><script>window.EditarOCR=window.EditarOCR||window.PedefeOCR</script>
 <script>
 "use strict";
 /* ============ Utilidades ============ */
@@ -848,6 +848,7 @@ function mobInit(){const o=$('#m_open');if(!o||o._i)return;o._i=1;
 /* Criterio: MAYOR = cambio incompatible · MENOR = herramienta o función nueva · PARCHE = corrección.
    Al modificar el proyecto, añade una entrada AL PRINCIPIO de CHANGELOG: el pie de página y la versión interna salen de ahí. */
 const CHANGELOG=[
+ ['1.11.1','Los proyectos del editor se guardan como .editar (los .pedefe anteriores se siguen abriendo). Nombres internos, carpeta y repositorio pasan a YO AMO EDITAR; se conservan el autoguardado y los ajustes'],
  ['1.11.0','La web pasa a llamarse YO AMO EDITAR. Portada ordenada en tres zonas: PDF, Imágenes y Audio. Nuevas herramientas de imagen: redimensionar, comprimir, recortar, girar y voltear, ajustar color y marca de agua. Nuevas herramientas de audio: grabadora de voz, recortar con fundidos, unir, volumen y normalizar, velocidad e invertir. Vista previa de imágenes y reproductor en los resultados. El Editor PDF avanzado se abre desde el botón de la cabecera (ya no está en la portada)'],
  ['1.10.3','Interior de las herramientas más compacto: zona de arrastre, opciones, botones, lista de archivos y miniaturas ocupan menos. Casillas de opciones alineadas en el móvil. Corrección: aviso de error al cambiar muy rápido de herramienta'],
  ['1.10.2','Portada más compacta (Editor PDF avanzado y tarjetas más pequeñas). Editor en móvil: menú único «☰ Menú», botón «Guardar» siempre visible, paneles con botón de cerrar y botones para abrirlos al principio de la barra, mover páginas sin arrastrar, teclado al añadir texto en iPhone, proyectos .pedefe seleccionables en iPhone/Android y páginas que ya no salen en blanco al hacer mucho zoom. Correcciones: la barra de opciones y el contador de elementos se actualizan al crear, borrar o deshacer; imágenes colocadas dentro de la página; pantalla completa avisa si no es posible. Más rápido: miniaturas en caché, autoguardado y proyectos sin recomprimir. «Dividir PDF» propone intervalos según las páginas del documento'],
@@ -941,10 +942,10 @@ X.ocr=async()=>{const F=S.files[0],lang=$('#o_lg').value,dpi=+$('#o_dp').value,p
  const d=await D.load(F.bytes,{ignoreEncryption:true,updateMetadata:false}),ft=await d.embedFont(SF.Helvetica),pgs=d.getPages();
  for(let i=1;i<=F.n;i++){const tc=await(await F.doc.getPage(i)).getTextContent();if(force||tc.items.reduce((a,s)=>a+s.str.trim().length,0)<15)todo.push(i)}
  if(!todo.length)throw new Error('No se han detectado páginas escaneadas: todas contienen texto. Marca «Forzar OCR» si quieres reconocerlas igualmente.');
- let done=0,nw=0,conf=0,skip=0;prog(.02,'Iniciando OCR…');await PedefeOCR.tick();
- const w=await PedefeOCR.getWorker(lang,m=>{if(m.status=='recognizing text')prog(Math.min(.99,.35+.63*(done+m.progress)/todo.length),`Leyendo el texto · página ${todo[Math.min(done,todo.length-1)]} (${done+1} de ${todo.length}) · ${Math.round(m.progress*100)}%`)},3,(t,q)=>prog(Math.max(.02,.35*q),t));
+ let done=0,nw=0,conf=0,skip=0;prog(.02,'Iniciando OCR…');await EditarOCR.tick();
+ const w=await EditarOCR.getWorker(lang,m=>{if(m.status=='recognizing text')prog(Math.min(.99,.35+.63*(done+m.progress)/todo.length),`Leyendo el texto · página ${todo[Math.min(done,todo.length-1)]} (${done+1} de ${todo.length}) · ${Math.round(m.progress*100)}%`)},3,(t,q)=>prog(Math.max(.02,.35*q),t));
  try{for(const i of todo){const p=await F.doc.getPage(i);if(p.rotate){skip++;done++;continue}
-   prog(.35+.63*done/todo.length,`Preparando la página ${i} (${done+1} de ${todo.length})…`);await PedefeOCR.tick();const s=dpi/72,c=await pageCv(p,s),data=await PedefeOCR.recognize(w,c,{precision:prec,mode,autoRotate:false,onStage:t=>prog(.35+.63*done/todo.length,t+` (página ${i})`)}),[,,,top]=p.view,[x0]=p.view,pg=pgs[i-1];
+   prog(.35+.63*done/todo.length,`Preparando la página ${i} (${done+1} de ${todo.length})…`);await EditarOCR.tick();const s=dpi/72,c=await pageCv(p,s),data=await EditarOCR.recognize(w,c,{precision:prec,mode,autoRotate:false,onStage:t=>prog(.35+.63*done/todo.length,t+` (página ${i})`)}),[,,,top]=p.view,[x0]=p.view,pg=pgs[i-1];
    const words=data.words;
    pg.pushOperators(PDFLib.pushGraphicsState(),PDFLib.setTextRenderingMode(PDFLib.TextRenderingMode.Invisible));
    for(const wd of words){const t=clean(wd.text||'').trim();if(!t)continue;const b=wd.bbox,wp=(b.x1-b.x0)/s,hp=(b.y1-b.y0)/s,w1=ft.widthOfTextAtSize(t,1);
@@ -1119,11 +1120,11 @@ function invisText(pg,ft,words,L,it){pg.pushOperators(PDFLib.pushGraphicsState()
   pg.drawText(t+' ',{x:L.x+b.x0*ws,y:L.y+L.h-b.y1*hs+hp*.2,size:Math.max(2,Math.min(wp/w1,hp*1.1)),font:ft})}
  pg.pushOperators(PDFLib.popGraphicsState())}
 X.ocrimg=async()=>{const lang=$('#o_lg').value,prec=$('#o_pr').value,mode=$('#o_ty').value,tot=S.files.length,rs=[];let k=0;
- prog(.02,'Iniciando OCR…');await PedefeOCR.tick();
- const w=await PedefeOCR.getWorker(lang,m=>{if(m.status=='recognizing text')prog(Math.min(.99,.35+.63*(k+m.progress)/tot),`Leyendo el texto · imagen ${Math.min(k+1,tot)} de ${tot} · ${Math.round(m.progress*100)}%`)},3,(t,q)=>prog(Math.max(.02,.35*q),t));
- try{for(let i=0;i<tot;i++){k=i;const f=S.files[i];let its;prog(.35+.63*i/tot,`Abriendo la imagen ${i+1} de ${tot}…`);await PedefeOCR.tick();try{its=await loadImgs(f)}catch(e){throw new Error(`«${f.name}»: ${e.message}`)}
-   for(let j=0;j<its.length;j++){const it=its[j],sc=Math.min(1,3200/Math.max(it.w,it.h)),c=itCanvas(it,sc),data=await PedefeOCR.recognize(w,c,{precision:prec,mode,minLong:2200,autoRotate:true,onStage:t=>prog(.35+.63*i/tot,`${t} (imagen ${i+1} de ${tot})`)}),words=data.words.map(x=>({text:x.text,bbox:{x0:x.bbox.x0/sc,y0:x.bbox.y0/sc,x1:x.bbox.x1/sc,y1:x.bbox.y1/sc}}));
-    rs.push({fi:i,j,name:it.name,w:it.w,h:it.h,words,text:PedefeOCR.tidy(data.text),conf:data.conf||0,rot:data.rot||0,ang:data.angle||0});c.width=c.height=0;it.bm&&it.bm.close()}
+ prog(.02,'Iniciando OCR…');await EditarOCR.tick();
+ const w=await EditarOCR.getWorker(lang,m=>{if(m.status=='recognizing text')prog(Math.min(.99,.35+.63*(k+m.progress)/tot),`Leyendo el texto · imagen ${Math.min(k+1,tot)} de ${tot} · ${Math.round(m.progress*100)}%`)},3,(t,q)=>prog(Math.max(.02,.35*q),t));
+ try{for(let i=0;i<tot;i++){k=i;const f=S.files[i];let its;prog(.35+.63*i/tot,`Abriendo la imagen ${i+1} de ${tot}…`);await EditarOCR.tick();try{its=await loadImgs(f)}catch(e){throw new Error(`«${f.name}»: ${e.message}`)}
+   for(let j=0;j<its.length;j++){const it=its[j],sc=Math.min(1,3200/Math.max(it.w,it.h)),c=itCanvas(it,sc),data=await EditarOCR.recognize(w,c,{precision:prec,mode,minLong:2200,autoRotate:true,onStage:t=>prog(.35+.63*i/tot,`${t} (imagen ${i+1} de ${tot})`)}),words=data.words.map(x=>({text:x.text,bbox:{x0:x.bbox.x0/sc,y0:x.bbox.y0/sc,x1:x.bbox.x1/sc,y1:x.bbox.y1/sc}}));
+    rs.push({fi:i,j,name:it.name,w:it.w,h:it.h,words,text:EditarOCR.tidy(data.text),conf:data.conf||0,rot:data.rot||0,ang:data.angle||0});c.width=c.height=0;it.bm&&it.bm.close()}
    await tick()}
  }finally{await w.terminate()}
  OC.rs=rs;OC.lang=lang;OC.best=ocrLog(w);const multi=rs.length>1,txt=rs.map(r=>(multi?`=== ${r.name} ===\n`:'')+r.text).join('\n\n');OC.txt=txt;

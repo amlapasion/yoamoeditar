@@ -344,9 +344,9 @@
 
   /* ---------- Archivos ---------- */
   FP.pickFiles = (accept, multiple) => new Promise((res) => {
-    // iPhone/iPad (y algunos Android) desactivan en el selector los archivos con extensiones que no conocen (.pedefe, .fpdf):
+    // iPhone/iPad (y algunos Android) desactivan en el selector los archivos con extensiones que no conocen (.editar, .pedefe, .fpdf):
     // en táctil se quita el filtro y el tipo real se detecta después por la firma del archivo.
-    if (FP.coarse && /\.(pedefe|fpdf)/i.test(accept || '')) accept = '';
+    if (FP.coarse && /\.(editar|pedefe|fpdf)/i.test(accept || '')) accept = '';
     // El input queda en el documento hasta que llegue 'change' o 'cancel': en móviles (sobre todo iPhone) el cambio puede tardar
     // y quitar el input antes hace que se pierda la elección. El truco del foco solo se usa con ratón (en móvil descartaba archivos).
     const i = FP.h('input', { type: 'file', accept: accept || '', multiple: !!multiple, style: { position: 'fixed', left: '-9999px', top: '0', width: '1px', height: '1px', opacity: '0' } });
@@ -375,7 +375,7 @@
     if (s.slice(0, 2) === 'BM') return 'bmp';
     if ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 42) || (b[0] === 0x4D && b[1] === 0x4D && b[3] === 42)) return 'tiff';
     if (s.slice(0, 4) === '\x00\x00\x01\x00') return 'ico';
-    if (b[0] === 0x50 && b[1] === 0x4B) return name.endsWith('.fotopea') ? 'project' : (name.endsWith('.pedefe') || name.endsWith('.fpdf')) ? 'pdfproject' : 'zip';
+    if (b[0] === 0x50 && b[1] === 0x4B) return name.endsWith('.fotopea') ? 'project' : (name.endsWith('.editar') || name.endsWith('.pedefe') || name.endsWith('.fpdf')) ? 'pdfproject' : 'zip';
     if (/^\s*(<\?xml|<svg|<!DOCTYPE svg)/i.test(s) || name.endsWith('.svg')) return 'svg';
     if (name.endsWith('.avif')) return 'avif';
     if (name.endsWith('.txt') || name.endsWith('.md') || name.endsWith('.csv')) return 'txt';
@@ -420,7 +420,7 @@
   let dbp = null;
   const openDB = () => dbp || (dbp = new Promise((res, rej) => {
     if (!window.indexedDB) return rej(new Error('IndexedDB no disponible'));
-    const r = indexedDB.open('pedefe-editor', 1);
+    const r = indexedDB.open('pedefe-editor', 1); // nombre heredado de YO AMO EL PEDEFE: se conserva para no perder el autoguardado
     r.onupgradeneeded = () => { const d = r.result; ['recent', 'autosave', 'kv', 'signatures'].forEach(n => { if (!d.objectStoreNames.contains(n)) d.createObjectStore(n, { keyPath: 'id' }); }); };
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   }));

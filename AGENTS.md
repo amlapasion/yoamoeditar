@@ -2,7 +2,7 @@
 
 Este archivo es la **fuente única de instrucciones** para cualquier agente que trabaje en el proyecto: **Codex (ChatGPT)** lo lee automáticamente como `AGENTS.md`, y **Claude Code** lo carga a través de `CLAUDE.md`. Si cambias una regla, cámbiala aquí.
 
-Web de herramientas para **PDF, imágenes y audio** al estilo iLovePDF que funciona **solo en el navegador** (antes se llamaba YO AMO EL PEDEFE; la carpeta, el repositorio y los proyectos `.pedefe` conservan ese nombre). Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA, que se abre desde el botón de la cabecera. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.11.0**.
+Web de herramientas para **PDF, imágenes y audio** al estilo iLovePDF que funciona **solo en el navegador** (antes se llamaba YO AMO EL PEDEFE; carpeta local `yo-amo-editar`, repositorio `amlapasion/yoamoeditar`). Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA, que se abre desde el botón de la cabecera. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.11.1**.
 
 El usuario es el dueño (uso personal). Habla español: escribe en español la interfaz, los mensajes, los comentarios del código, los mensajes de commit y el LEEME.
 
@@ -22,7 +22,7 @@ El usuario es el dueño (uso personal). Habla español: escribe en español la i
 Los cambios que solo tocan documentación para agentes (`AGENTS.md`, `CLAUDE.md`, `docs/`) no cambian la versión de la web.
 
 ## Git
-- Se trabaja **solo en la rama `main`**: es la única rama, la que se publica en GitHub Pages (https://amlapasion.github.io/yoamopedefe/) y la que usan Codex y Claude Code.
+- Se trabaja **solo en la rama `main`**: es la única rama, la que se publica en GitHub Pages (https://amlapasion.github.io/yoamoeditar/) y la que usan Codex y Claude Code.
 - No se crean ramas por versión: la versión se lleva en `CHANGELOG` (y en `VERSION` de `sw.js`). Cada `git push` a `main` publica la web en unos minutos.
 - Haz commit o push **solo si el usuario lo pide**. Nunca reescribas historia publicada (`push --force`, `rebase` de ramas remotas).
 - Mensajes de commit en español, breves y descriptivos.
@@ -37,7 +37,7 @@ Los cambios que solo tocan documentación para agentes (`AGENTS.md`, `CLAUDE.md`
 3. **Carga diferida:** el editor (`editor/*.js`) solo se carga al abrir «Editor PDF avanzado» o al entrar en `#editor`.
 4. **Funciona sin conexión** con el editor, pdf-lib y JSZip (en `vendor/`). **Necesitan Internet la primera vez:** PDF.js 3 (cdnjs), Tesseract.js 5.1.1 (jsDelivr) y los modelos de idioma del OCR (tessdata).
 5. **Funcionalidad real.** Nada de botones simulados. Si algo tiene límites, se dicen en la interfaz.
-6. **Independiente de FOTOPEA.** El editor guarda sus datos en la base IndexedDB `pedefe-editor` y sus proyectos son `.pedefe` (también abre los `.fpdf` antiguos de FOTOPEA).
+6. **Independiente de FOTOPEA.** El editor guarda sus proyectos como `.editar` (también abre los `.pedefe` de versiones anteriores y los `.fpdf` de FOTOPEA). Sus datos locales siguen en la base IndexedDB `pedefe-editor` y en claves `pedefe.editor.*` de localStorage: son nombres heredados que no se cambian para no perder el autoguardado ni los ajustes.
 7. **Privacidad:** los archivos del usuario no se envían a ningún servidor. No añadas analítica, rastreadores ni llamadas a APIs externas con datos del usuario.
 8. **Probar en móvil:** el usuario lo usa en iPhone/iPad y Android (táctil, menús, selector de archivos, cámara). En móvil no hay consola, así que los errores inesperados se muestran como aviso visible.
 9. **No edites `vendor/`** (librerías de terceros minificadas) salvo para actualizar una librería a propósito; en ese caso, dilo en el CHANGELOG.
@@ -52,7 +52,7 @@ Los cambios que solo tocan documentación para agentes (`AGENTS.md`, `CLAUDE.md`
 | `editor/pdfcrypt.js` | Cifrado AES‑256 y descifrado RC4/AES |
 | `editor/tiff.js` | Lectura de TIFF |
 | `editor/editor.css` | Estilos del editor, bajo `.fp` |
-| `lib/ocr-engine.js` | `window.PedefeOCR`: OCR compartido (Tesseract.js + modelos «best» con alternativa; preprocesado de sombras, contraste y enderezado; modo «Máxima precisión»). Lo usan OCR PDF, OCR de imágenes, la cámara y el editor |
+| `lib/ocr-engine.js` | `window.EditarOCR` (alias antiguo `PedefeOCR`): OCR compartido (Tesseract.js + modelos «best» con alternativa; preprocesado de sombras, contraste y enderezado; modo «Máxima precisión»). Lo usan OCR PDF, OCR de imágenes, la cámara y el editor |
 | `sw.js`, `manifest.webmanifest`, `icons/` | PWA: caché primero para `vendor/`, `icons/`, `lib/` y CDN; red primero para lo demás |
 | `vendor/` | pdf-lib, JSZip y `pdfjs/` (PDF.js 6.2 del editor, con cmaps, fuentes estándar y wasm) |
 | `AGENTS.md` / `CLAUDE.md` | Instrucciones para agentes de IA (este archivo y el puente para Claude Code) |
@@ -91,3 +91,4 @@ Está completo en `CHANGELOG` (`index.html`). Hitos:
 - **1.10.2:** portada compacta y editor revisado (móvil, velocidad, correcciones).
 - **1.10.3:** interior de las herramientas más compacto.
 - **1.11.0:** pasa a llamarse YO AMO EDITAR; zonas PDF, Imágenes y Audio con herramientas nuevas; editor PDF en la cabecera.
+- **1.11.1:** proyectos del editor `.editar`; carpeta y repositorio renombrados a YO AMO EDITAR.

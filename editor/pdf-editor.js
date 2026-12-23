@@ -122,7 +122,7 @@
       h('div', { style: { marginTop: '14px', display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' } },
         h('button', { class: 'btn pri', onclick: () => E.openDialog() }, icon('folder', 's'), 'Abrir PDF'),
         h('button', { class: 'btn', onclick: () => E.newBlank() }, icon('plus', 's'), 'PDF en blanco'),
-        h('button', { class: 'btn', onclick: async () => { const f = await FP.pickFiles('.pedefe,.fpdf'); if (f[0]) E.openProject(f[0]); } }, icon('save', 's'), 'Abrir proyecto')));
+        h('button', { class: 'btn', onclick: async () => { const f = await FP.pickFiles('.editar,.pedefe,.fpdf'); if (f[0]) E.openProject(f[0]); } }, icon('save', 's'), 'Abrir proyecto')));
     const extra = h('div', { style: { maxWidth: '760px', margin: '0 auto 40px', padding: '0 16px' } });
     el.work.append(dz, extra); renderLocal(extra); el.lbody.innerHTML = ''; el.rbody.innerHTML = ''; el.ltabs.innerHTML = ''; el.rtabs.innerHTML = ''; el.optbar.innerHTML = '';
     el.docname.textContent = ''; el.status.textContent = 'Sin documento';
@@ -175,10 +175,10 @@
       Archivo: () => [
         { label: 'Abrir PDF…', icon: 'folder', key: 'Ctrl+O', action: () => E.openDialog() },
         { label: 'Nuevo PDF en blanco…', icon: 'plus', action: () => E.newBlank() },
-        { label: 'Abrir proyecto (.pedefe)…', icon: 'folder', action: async () => { const f = await FP.pickFiles('.pedefe,.fpdf'); if (f[0]) E.openProject(f[0]); } },
+        { label: 'Abrir proyecto (.editar)…', icon: 'folder', action: async () => { const f = await FP.pickFiles('.editar,.pedefe,.fpdf'); if (f[0]) E.openProject(f[0]); } },
         '-',
         { label: 'Guardar PDF…', icon: 'download', key: 'Ctrl+S', disabled: need, action: () => E.saveDialog() },
-        { label: 'Guardar proyecto editable (.pedefe)', icon: 'save', key: 'Ctrl+Mayús+S', disabled: need, action: () => E.saveProject() },
+        { label: 'Guardar proyecto editable (.editar)', icon: 'save', key: 'Ctrl+Mayús+S', disabled: need, action: () => E.saveProject() },
         { label: 'Exportar páginas seleccionadas…', icon: 'extract', disabled: need, action: () => E.exportSelected() },
         { label: 'Exportar como imágenes (JPG/PNG/WEBP)…', icon: 'image', disabled: need, action: () => E.toImagesDialog() },
         { label: 'Exportar texto (TXT)', icon: 'text', disabled: need, action: () => E.extractTextDialog() },
@@ -270,7 +270,7 @@
   }
 
   /* ======================= Apertura ======================= */
-  E.openDialog = async () => { const f = await FP.pickFiles('application/pdf,.pdf,.pedefe,.fpdf', true); if (f.length) FP.openFiles(f, 'pdf'); };
+  E.openDialog = async () => { const f = await FP.pickFiles('application/pdf,.pdf,.editar,.pedefe,.fpdf', true); if (f.length) FP.openFiles(f, 'pdf'); };
   E.confirmDiscard = async () => { if (!E.S || !FP.dirty.pdf) return true; return FP.confirm('Hay cambios sin guardar en «' + E.S.name + '». ¿Descartarlos?', 'Cambios sin guardar', 'Descartar', true); };
   E.openFiles = async function (files) {
     if (E.S && E.S.pages.length) {
@@ -930,12 +930,12 @@
       });
       t.addEventListener('dblclick', () => { if (grid) { E.setMode('view'); E.goto(i); } });
       t.addEventListener('contextmenu', (e) => { e.preventDefault(); if (!E.selPages.has(p.id)) { E.selPages = new Set([p.id]); E.S.cur = i; FP.$$('.thumb', wrap).forEach(x => x.classList.toggle('sel', E.selPages.has(x.dataset.id))); } pageMenu(e); });
-      t.addEventListener('dragstart', (e) => { if (!E.selPages.has(p.id)) { E.selPages = new Set([p.id]); } e.dataTransfer.setData('text/pedefe-pages', JSON.stringify([...E.selPages])); e.dataTransfer.effectAllowed = 'move'; });
+      t.addEventListener('dragstart', (e) => { if (!E.selPages.has(p.id)) { E.selPages = new Set([p.id]); } e.dataTransfer.setData('text/editar-pages', JSON.stringify([...E.selPages])); e.dataTransfer.effectAllowed = 'move'; });
       t.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); const r = t.getBoundingClientRect(); const after = grid ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2; FP.$$('.thumb', wrap).forEach(x => x.classList.remove('dragover-a', 'dragover-b')); t.classList.add(after ? 'dragover-a' : 'dragover-b'); t._after = after; });
       t.addEventListener('dragleave', () => t.classList.remove('dragover-a', 'dragover-b'));
       t.addEventListener('drop', async (e) => {
         e.preventDefault(); e.stopPropagation(); t.classList.remove('dragover-a', 'dragover-b');
-        const ids = e.dataTransfer.getData('text/pedefe-pages');
+        const ids = e.dataTransfer.getData('text/editar-pages');
         const pos = E.S.pages.indexOf(p) + (t._after ? 1 : 0);
         if (ids) { E.movePagesTo(JSON.parse(ids), pos); return; }
         if (e.dataTransfer.files.length) await E.insertFilesAt(Array.from(e.dataTransfer.files), pos);
@@ -1493,11 +1493,11 @@
     const STORE = { compression: 'STORE' };
     const assets = {}; Object.values(E.S.assets).forEach(a => { assets[a.id] = { id: a.id, type: a.type, w: a.w, h: a.h }; z.file('assets/' + a.id + '.' + a.type, a.bytes, STORE); });
     const srcs = E.S.sources.filter(s => used.has(s.id)); srcs.forEach(s => z.file('sources/' + s.id + '.pdf', s.bytes, STORE));
-    z.file('project.json', JSON.stringify({ app: 'YO AMO EL PEDEFE', kind: 'pdf', version: 1, name: E.S.name, pages: E.S.pages, stamps: E.S.stamps, meta: E.S.meta, formValues: E.S.formValues, sources: srcs.map(s => ({ id: s.id, name: s.name })), assets }));
+    z.file('project.json', JSON.stringify({ app: 'YO AMO EDITAR', kind: 'pdf', version: 1, name: E.S.name, pages: E.S.pages, stamps: E.S.stamps, meta: E.S.meta, formValues: E.S.formValues, sources: srcs.map(s => ({ id: s.id, name: s.name })), assets }));
     return z.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 3 } });
   }
   E.saveProject = async function () {
-    try { const b = await FP.busy('Guardando proyecto…', () => projectBlob()); FP.download(b, FP.baseName(E.S.name) + '.pedefe'); FP.dirty.pdf = false; FP.db.del('autosave', 'pdf'); FP.toast('El proyecto conserva el PDF original y todas tus modificaciones editables. (Las contraseñas no se guardan en el proyecto.)', 'ok', 6000); }
+    try { const b = await FP.busy('Guardando proyecto…', () => projectBlob()); FP.download(b, FP.baseName(E.S.name) + '.editar'); FP.dirty.pdf = false; FP.db.del('autosave', 'pdf'); FP.toast('El proyecto conserva el PDF original y todas tus modificaciones editables. (Las contraseñas no se guardan en el proyecto.)', 'ok', 6000); }
     catch (e) { FP.error(e, 'Proyecto'); }
   };
   E.openProject = async function (file) {
@@ -1518,7 +1518,7 @@
     if (!FP.settings.autosave) return; clearTimeout(autoT);
     autoT = setTimeout(async () => { if (!E.S || !FP.dirty.pdf) return; const tot = E.S.sources.reduce((a, s) => a + s.bytes.length, 0); if (tot > 120 * 1048576) return; try { const b = await projectBlob(); await FP.db.put('autosave', { id: 'pdf', kind: 'pdf', name: E.S.name, date: Date.now(), blob: b }); } catch (e) { console.warn('autoguardado', e); } }, 15000);
   }
-  E.restoreAutosave = async (a) => { await E.openProject(new File([a.blob], a.name + '.pedefe')); FP.dirty.pdf = true; };
+  E.restoreAutosave = async (a) => { await E.openProject(new File([a.blob], a.name + '.editar')); FP.dirty.pdf = true; };
   E.close = async function () { if (!await E.confirmDiscard()) return; E.cleanup(); E.S = null; FP.dirty.pdf = false; FP.db.del('autosave', 'pdf'); el.pages = null; renderEmpty(); };
   E.pageToImage = async function () {
     const v = await FP.dialog('Exportar página ' + (E.S.cur + 1) + ' como PNG', [{ key: 'dpi', type: 'select', label: 'Resolución', value: '150', options: [['96', '96 ppp'], ['150', '150 ppp'], ['300', '300 ppp']] }], { icon: 'image', ok: 'Exportar' });

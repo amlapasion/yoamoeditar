@@ -1,4 +1,4 @@
-/* YO AMO EL PEDEFE · Editor PDF avanzado · estilos (aislados bajo .fp para no afectar al resto de la web) */
+/* YO AMO EDITAR · Editor PDF avanzado · estilos (aislados bajo .fp para no afectar al resto de la web) */
 .fp{--bg:#f1f3f9;--bg2:#e9ecf5;--panel:#ffffff;--panel2:#f5f6fb;--line:#dfe3ee;--line2:#c6ccdb;
   --tx:#101a33;--tx2:#4b5470;--tx3:#7b839a;--acc:#e5174f;--acc2:#ff5a4d;--acc-bg:rgba(229,23,79,.10);
   --blue:#3d6df2;--ok:#16a36a;--warn:#e0a019;--err:#d3123f;--canvas:#cdd2df;
@@ -176,7 +176,7 @@ html.fp-open main,html.fp-open footer,html.fp-open #up{display:none!important}
 .fp .mb-item{padding:5px 6px}
 .fp .docname{display:none}
 .fp .grid2,.fp .grid3{grid-template-columns:1fr}}
-/* identidad visual de YO AMO EL PEDEFE */
+/* identidad visual de YO AMO EDITAR */
 .fp .fp-home{margin-right:6px}
 .fp .logo .mark{background:linear-gradient(135deg,#e5174f,#ff7a59 60%,#ffd23f)!important;box-shadow:0 4px 12px rgba(229,23,79,.35)!important}
 .fp .menubar{background:linear-gradient(115deg,#101a33,#2a1d5e 70%,#4b1d6b)!important;border-bottom:0!important}

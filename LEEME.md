@@ -1,6 +1,8 @@
-# YO AMO EDITAR 1.11.0
+# YO AMO EDITAR 1.11.1
 
 Herramientas gratis en el navegador para **PDF, imágenes y audio**, con un **Editor PDF avanzado integrado** (procedente de FOTOPEA). Todo se procesa en tu equipo. Antes se llamaba YO AMO EL PEDEFE.
+
+**Web publicada:** https://amlapasion.github.io/yoamoeditar/ (repositorio `amlapasion/yoamoeditar`).
 
 ## Cómo usarlo
 - **En tu ordenador:** abre `index.html` desde esta carpeta (no copies el HTML suelto: necesita `editor/` y `vendor/`).
@@ -50,7 +52,7 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
 - **Seguridad:** contraseña y permisos con AES-256, y apertura de PDF cifrados.
 - **Extracción y OCR:** extracción de texto e imágenes, y OCR multidioma con capa de texto invisible.
 - **Proyectos y almacenamiento:**
-  - Proyectos editables `.pedefe`. También abre los `.fpdf` que creaba FOTOPEA.
+  - Proyectos editables `.editar`. También abre los `.pedefe` de versiones anteriores y los `.fpdf` que creaba FOTOPEA.
   - Historial de deshacer y rehacer, autoguardado y recientes guardados solo en este navegador.
 
 ## Trabajar con agentes de IA
@@ -101,4 +103,8 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
 - **Imágenes (nuevas):** redimensionar, comprimir (conserva el original si no se reduce), recortar a proporción o por bordes, girar y voltear, ajustar color (brillo, contraste, saturación, gris, blanco y negro, sepia, negativo) y marca de agua. Junto con el conversor de imágenes y el OCR de fotos.
 - **Audio (nuevas):** grabadora de voz (micrófono; necesita https o la app instalada), recortar con fundidos, unir varios audios, volumen y normalizar, velocidad e invertir. Las salidas son WAV o FLAC (no se crea MP3/AAC: exigiría codificadores externos).
 - **Resultados:** miniatura de las imágenes y reproductor para escuchar los audios antes de descargarlos.
+
+## Cambios 1.11.1
+- **Proyectos del editor:** se guardan como `.editar`. Los `.pedefe` antiguos se siguen abriendo.
+- **Nombres:** la carpeta del proyecto pasa a ser `yo-amo-editar` y el repositorio `amlapasion/yoamoeditar`. Los datos guardados en el navegador (autoguardado y ajustes del editor) se conservan.
 

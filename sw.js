@@ -1,7 +1,7 @@
 /* YO AMO EDITAR · service worker: permite instalar la app y usarla sin conexión.
    Sube VERSION al publicar cambios para renovar la caché. */
-const VERSION = '1.11.0';
-const CACHE = 'pedefe-' + VERSION;
+const VERSION = '1.11.1';
+const CACHE = 'yoamoeditar-' + VERSION;
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-180.png', 'icons/favicon-32.png',
   'lib/ocr-engine.js', 'vendor/pdf-lib.min.js', 'vendor/jszip.min.js', 'vendor/pdfjs/pdf.js', 'vendor/pdfjs/pdf.worker.js',
   'editor/core.js', 'editor/pdf-editor.js', 'editor/pdf-ops.js', 'editor/pdfcrypt.js', 'editor/tiff.js', 'editor/editor.css'];
@@ -16,7 +16,7 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k.startsWith('pedefe-') && k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if ((k.startsWith('yoamoeditar-') || k.startsWith('pedefe-')) && k !== CACHE) await caches.delete(k);
     await self.clients.claim();
   })());
 });
