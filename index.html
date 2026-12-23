@@ -144,15 +144,14 @@ main{padding:14px 20px}
  .cat h2{font-size:13.5px;margin:12px 0 6px}
 }
 
-/* ===== Zonas PDF / Imágenes / Audio y botón del editor en la cabecera (1.11.0) ===== */
-#edb{flex:none;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:10px;padding:8px 13px;font:700 14px inherit;cursor:pointer;white-space:nowrap}
-#edb:hover{background:#ffffff33}
+/* ===== Zonas PDF / Imágenes / Audio (1.11.0); el editor PDF avanzado va destacado dentro de la zona PDF (1.11.2) ===== */
+.tool.ed{border-color:#f7b6c7;background:linear-gradient(135deg,#fff,#fff2f6)}.tool.ed b::after{content:' ★';color:var(--ac)}
 .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 4px}
 .area{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:14px;border:1px solid #e6e9f3;background:#fff;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px #101a3310;transition:all .15s}
 .area b{font-size:16px}.area small{font-size:12px;color:var(--mut);text-align:center}
 .area:hover{border-color:#c9cfe2}.area.on{background:linear-gradient(135deg,#e5174f,#ff5a4d);border-color:transparent;color:#fff;box-shadow:0 6px 16px #e5174f44}.area.on small{color:#ffe3ea}
 .row .apv{height:34px;max-width:46%;flex:none}.row .apv+span{flex:1;margin-left:10px}
-@media(max-width:600px){#edb span{display:none}#edb{padding:7px 10px}.area{padding:8px 4px}.area b{font-size:14px}.area small{display:none}.row{flex-wrap:wrap}.row .apv{max-width:100%;width:100%}}
+@media(max-width:600px){.area{padding:8px 4px}.area b{font-size:14px}.area small{display:none}.row{flex-wrap:wrap}.row .apv{max-width:100%;width:100%}}
 /* ===== Interior de las herramientas compacto (1.10.3) ===== */
 .top{gap:8px}.top h2{font-size:19px}
 .top+.muted,.muted{margin:2px 0 10px;font-size:13.5px}
@@ -177,7 +176,7 @@ main{padding:14px 20px}
 </style>
 </head><body>
 <div id="pbw"><div id="pb"></div></div>
-<header><h1 onclick="goHome()" style="cursor:pointer">YO AMO <b>EDITAR</b></h1><button id="inst" type="button" hidden>📲 Instalar app</button><input id="q" type="search" placeholder="Buscar herramienta…" aria-label="Buscar herramienta"><button id="edb" type="button" onclick="openTool('editor')" title="Editor PDF avanzado: edita el documento como en Acrobat">🛠️ Editor PDF<span> avanzado</span></button></header>
+<header><h1 onclick="goHome()" style="cursor:pointer">YO AMO <b>EDITAR</b></h1><button id="inst" type="button" hidden>📲 Instalar app</button><input id="q" type="search" placeholder="Buscar herramienta…" aria-label="Buscar herramienta"></header>
 <main id="main"></main>
 <footer>Todo se procesa en tu navegador. Tus archivos no se envían a ningún servidor.<br><small id="ver"></small></footer>
 <button id="up" type="button" aria-label="Subir al principio" title="Subir al principio">↑</button>
@@ -848,6 +847,7 @@ function mobInit(){const o=$('#m_open');if(!o||o._i)return;o._i=1;
 /* Criterio: MAYOR = cambio incompatible · MENOR = herramienta o función nueva · PARCHE = corrección.
    Al modificar el proyecto, añade una entrada AL PRINCIPIO de CHANGELOG: el pie de página y la versión interna salen de ahí. */
 const CHANGELOG=[
+ ['1.11.2','El Editor PDF avanzado aparece solo en la zona PDF (destacado al principio de «Editar y organizar PDF») y deja de estar en la cabecera. Icono nuevo: el corazón con «EDITAR»'],
  ['1.11.1','Los proyectos del editor se guardan como .editar (los .pedefe anteriores se siguen abriendo). Nombres internos, carpeta y repositorio pasan a YO AMO EDITAR; se conservan el autoguardado y los ajustes'],
  ['1.11.0','La web pasa a llamarse YO AMO EDITAR. Portada ordenada en tres zonas: PDF, Imágenes y Audio. Nuevas herramientas de imagen: redimensionar, comprimir, recortar, girar y voltear, ajustar color y marca de agua. Nuevas herramientas de audio: grabadora de voz, recortar con fundidos, unir, volumen y normalizar, velocidad e invertir. Vista previa de imágenes y reproductor en los resultados. El Editor PDF avanzado se abre desde el botón de la cabecera (ya no está en la portada)'],
  ['1.10.3','Interior de las herramientas más compacto: zona de arrastre, opciones, botones, lista de archivos y miniaturas ocupan menos. Casillas de opciones alineadas en el móvil. Corrección: aviso de error al cambiar muy rápido de herramienta'],
@@ -1444,12 +1444,12 @@ const KW={ocrcam:'camara escanear escaner foto movil texto leer ocr',editor:'edi
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let AREA=(()=>{try{return localStorage.getItem('yae.area')||'pdf'}catch(e){return'pdf'}})();
 const setArea=k=>{AREA=k;try{localStorage.setItem('yae.area',k)}catch(e){}};
-const toolBtn=t=>H('button',{class:'tool',onclick:()=>openTool(t.id)},H('i',{},t.i),H('b',{},t.n),H('span',{},t.d));
+const toolBtn=t=>H('button',{class:'tool'+(t.id=='editor'?' ed':''),onclick:()=>openTool(t.id)},H('i',{},t.i),H('b',{},t.n),H('span',{},t.d));
 function home(){camStop();S={};const ws=norm($('#q').value.trim()).split(/\s+/).filter(Boolean),m=$('#main'),hit=t=>ws.every(w=>norm(`${t.n} ${t.d} ${KW[t.id]||''} ${t.c||''}`).includes(w));m.replaceChildren();
  if(!AREAS.some(a=>a[0]==AREA))AREA='pdf';
- // sin búsqueda: solo la zona elegida (el editor PDF avanzado está en la cabecera, no en la portada); con búsqueda: todas
+ // sin búsqueda: solo la zona elegida (el editor PDF avanzado aparece solo en la zona PDF, el primero de «Editar y organizar»); con búsqueda: todas
  const cats=ws.length?CATS:CATS.filter(c=>c[4]==AREA);let tot=0;
- const secs=cats.map(([k,name,ic,,ar])=>{const ts=T.filter(t=>t.c==name&&(ws.length?hit(t):t.id!='editor'));tot+=ts.length;return[k,name,ic,ts,ar]}).filter(s=>s[3].length);
+ const secs=cats.map(([k,name,ic,,ar])=>{const ts=T.filter(t=>t.c==name&&(!ws.length||hit(t)));tot+=ts.length;return[k,name,ic,ts,ar]}).filter(s=>s[3].length);
  if(!ws.length){m.append(H('nav',{class:'areas','aria-label':'Tipo de archivo'},...AREAS.map(([k,n,ic,d])=>H('button',{class:'area'+(k==AREA?' on':''),'aria-pressed':String(k==AREA),onclick:()=>{setArea(k);home();scrollTo(0,0)}},H('b',{},ic+' '+n),H('small',{},d)))));
   if(cats.length>1)m.append(H('nav',{class:'chips','aria-label':'Categorías'},...cats.map(([k,,ic,sh])=>H('button',{class:'chip',onclick:()=>{const e=$('#cat_'+k);e&&e.scrollIntoView({behavior:'smooth',block:'start'})}},ic+' '+sh))))}
  else m.append(H('p',{class:'muted',role:'status'},tot?`${tot} herramienta${tot>1?'s':''} encontrada${tot>1?'s':''}`:'Ninguna herramienta coincide con tu búsqueda.'));

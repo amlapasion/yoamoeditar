@@ -1,4 +1,4 @@
-# YO AMO EDITAR 1.11.1
+# YO AMO EDITAR 1.11.2
 
 Herramientas gratis en el navegador para **PDF, imágenes y audio**, con un **Editor PDF avanzado integrado** (procedente de FOTOPEA). Todo se procesa en tu equipo. Antes se llamaba YO AMO EL PEDEFE.
 
@@ -107,4 +107,8 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
 ## Cambios 1.11.1
 - **Proyectos del editor:** se guardan como `.editar`. Los `.pedefe` antiguos se siguen abriendo.
 - **Nombres:** la carpeta del proyecto pasa a ser `yo-amo-editar` y el repositorio `amlapasion/yoamoeditar`. Los datos guardados en el navegador (autoguardado y ajustes del editor) se conservan.
+
+## Cambios 1.11.2
+- **Editor PDF avanzado:** aparece solo en la zona 📄 PDF, destacado al principio de «Editar y organizar PDF». Ya no está en la cabecera.
+- **Icono nuevo:** el corazón con la palabra «EDITAR» (antes ponía «PDF»).
 

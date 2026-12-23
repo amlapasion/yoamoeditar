@@ -2,7 +2,7 @@
 
 Este archivo es la **fuente única de instrucciones** para cualquier agente que trabaje en el proyecto: **Codex (ChatGPT)** lo lee automáticamente como `AGENTS.md`, y **Claude Code** lo carga a través de `CLAUDE.md`. Si cambias una regla, cámbiala aquí.
 
-Web de herramientas para **PDF, imágenes y audio** al estilo iLovePDF que funciona **solo en el navegador** (antes se llamaba YO AMO EL PEDEFE; carpeta local `yo-amo-editar`, repositorio `amlapasion/yoamoeditar`). Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA, que se abre desde el botón de la cabecera. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.11.1**.
+Web de herramientas para **PDF, imágenes y audio** al estilo iLovePDF que funciona **solo en el navegador** (antes se llamaba YO AMO EL PEDEFE; carpeta local `yo-amo-editar`, repositorio `amlapasion/yoamoeditar`). Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA, que aparece solo en la zona PDF de la portada. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.11.2**.
 
 El usuario es el dueño (uso personal). Habla español: escribe en español la interfaz, los mensajes, los comentarios del código, los mensajes de commit y el LEEME.
 
@@ -92,3 +92,4 @@ Está completo en `CHANGELOG` (`index.html`). Hitos:
 - **1.10.3:** interior de las herramientas más compacto.
 - **1.11.0:** pasa a llamarse YO AMO EDITAR; zonas PDF, Imágenes y Audio con herramientas nuevas; editor PDF en la cabecera.
 - **1.11.1:** proyectos del editor `.editar`; carpeta y repositorio renombrados a YO AMO EDITAR.
+- **1.11.2:** editor PDF solo en la zona PDF; icono nuevo (corazón con «EDITAR»).
