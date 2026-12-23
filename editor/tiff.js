@@ -1,4 +1,4 @@
-/* YO AMO EL PEDEFE · Editor PDF · códec TIFF (lectura: sin compresión, PackBits, LZW, Deflate; RGB/gris/paleta, 8/16 bits; escritura RGBA sin pérdida) */
+/* YO AMO EDITAR · Editor PDF · códec TIFF (lectura: sin compresión, PackBits, LZW, Deflate; RGB/gris/paleta, 8/16 bits; escritura RGBA sin pérdida) */
 (function () {
   'use strict';
   async function inflate(bytes) {

@@ -1,8 +1,8 @@
-# YO AMO EL PEDEFE — guía para agentes de IA
+# YO AMO EDITAR — guía para agentes de IA
 
 Este archivo es la **fuente única de instrucciones** para cualquier agente que trabaje en el proyecto: **Codex (ChatGPT)** lo lee automáticamente como `AGENTS.md`, y **Claude Code** lo carga a través de `CLAUDE.md`. Si cambias una regla, cámbiala aquí.
 
-Web de herramientas PDF al estilo iLovePDF que funciona **solo en el navegador**. Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.10.3**.
+Web de herramientas para **PDF, imágenes y audio** al estilo iLovePDF que funciona **solo en el navegador** (antes se llamaba YO AMO EL PEDEFE; la carpeta, el repositorio y los proyectos `.pedefe` conservan ese nombre). Incluye un **Editor PDF avanzado** (estilo Acrobat), procedente de FOTOPEA, que se abre desde el botón de la cabecera. No hay servidor, ni build, ni npm: los archivos del usuario nunca salen de su equipo. Es una PWA instalable. Versión actual: **1.11.0**.
 
 El usuario es el dueño (uso personal). Habla español: escribe en español la interfaz, los mensajes, los comentarios del código, los mensajes de commit y el LEEME.
 
@@ -45,7 +45,7 @@ Los cambios que solo tocan documentación para agentes (`AGENTS.md`, `CLAUDE.md`
 ## Estructura
 | Ruta | Qué es |
 |---|---|
-| `index.html` | Toda la web «clásica» en un solo archivo (~160 KB): estilos, la lista de herramientas `T`, `renderTool(id)`, `home()` (buscador con `KW`, categorías `CATS`/`CATMAP`), estado global `S`, firma (`SG`, AutoFirma), cámara (`camStop`), conversores, `CHANGELOG` y registro del service worker |
+| `index.html` | Toda la web «clásica» en un solo archivo (~160 KB): estilos, la lista de herramientas `T`, `renderTool(id)`, `home()` (zonas `AREAS` PDF/Imágenes/Audio, buscador con `KW`, categorías `CATS`/`CATMAP`), herramientas de imagen (`imgEach`, `encImg`) y de audio (`audEach`, `encWav`, `encFlac`, grabadora `REC`), estado global `S`, firma (`SG`, AutoFirma), cámara (`camStop`), conversores, `CHANGELOG` y registro del service worker |
 | `editor/core.js` | Núcleo del editor (`FP`): DOM, modales, menús, IndexedDB, carga diferida |
 | `editor/pdf-editor.js` | Interfaz del Editor PDF avanzado (visor, herramientas, gestos táctiles) |
 | `editor/pdf-ops.js` | Exportación, conversión, páginas, compresión, OCR e imágenes (pdf-lib) |
@@ -59,7 +59,7 @@ Los cambios que solo tocan documentación para agentes (`AGENTS.md`, `CLAUDE.md`
 
 `index.html` es grande: búscalo por nombre (`const T=`, `const CHANGELOG=`, `const CATMAP=`, `const KW=`, `function renderTool`) en lugar de leerlo entero.
 
-**Añadir una herramienta clásica:** añade una entrada a `T` (`id`, `n` nombre, `i` icono, `d` descripción, `k` tipo, `act`…). Después asígnale una categoría en `CATMAP` (si falta, la página lanza «Herramienta sin categoría») y unas palabras clave en `KW`. Por último, implementa su caso en `renderTool`/procesado.
+**Añadir una herramienta clásica:** añade una entrada a `T` (`id`, `n` nombre, `i` icono, `d` descripción, `k` tipo, `act`…). Después asígnale una categoría en `CATMAP` (cada categoría de `CATS` pertenece a una zona de `AREAS`) (si falta, la página lanza «Herramienta sin categoría») y unas palabras clave en `KW`. Por último, implementa su caso en `renderTool`/procesado.
 
 ## Estilo de código
 - JavaScript de navegador moderno (ES2020) sin transpilar; debe funcionar en Safari de iOS reciente.
@@ -90,3 +90,4 @@ Está completo en `CHANGELOG` (`index.html`). Hitos:
 - **1.10.1:** arreglos para móvil.
 - **1.10.2:** portada compacta y editor revisado (móvil, velocidad, correcciones).
 - **1.10.3:** interior de las herramientas más compacto.
+- **1.11.0:** pasa a llamarse YO AMO EDITAR; zonas PDF, Imágenes y Audio con herramientas nuevas; editor PDF en la cabecera.

@@ -1,4 +1,4 @@
-# YO AMO EL PEDEFE — guía para Claude Code
+# YO AMO EDITAR — guía para Claude Code
 
 Las instrucciones del proyecto son comunes a todos los agentes (Claude Code y Codex) y viven en `AGENTS.md`. Se importan aquí:
 

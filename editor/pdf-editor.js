@@ -1,4 +1,4 @@
-/* YO AMO EL PEDEFE · Editor PDF avanzado (interfaz, visor, herramientas, objetos) */
+/* YO AMO EDITAR · Editor PDF avanzado (interfaz, visor, herramientas, objetos) */
 (function () {
   'use strict';
   const { h, icon } = FP; const PO = FP.PDFOps;
@@ -1505,7 +1505,7 @@
     const p = FP.progress('Abriendo proyecto');
     try {
       const JSZip = await FP.lib.jszip(); await FP.lib.pdflib(); await FP.lib.pdfjs(); const z = await JSZip.loadAsync(file);
-      const pj = JSON.parse(await z.file('project.json').async('string')); if (!['YO AMO EL PEDEFE', 'FOTOPEA'].includes(pj.app) || pj.kind !== 'pdf') throw new Error('No es un proyecto del editor PDF (.pedefe)');
+      const pj = JSON.parse(await z.file('project.json').async('string')); if (!['YO AMO EL PEDEFE', 'YO AMO EDITAR', 'FOTOPEA'].includes(pj.app) || pj.kind !== 'pdf') throw new Error('No es un proyecto del editor PDF (.pedefe)');
       E.resetState(pj.name);
       for (const s of pj.sources) { const bytes = await z.file('sources/' + s.id + '.pdf').async('uint8array'); const pdfjs = await PO.openPdfjs(bytes); E.S.sources.push({ id: s.id, name: s.name, bytes, pdfjs, n: pdfjs.numPages }); }
       for (const id in pj.assets) { const a = pj.assets[id]; const bytes = await z.file('assets/' + id + '.' + a.type).async('uint8array'); E.S.assets[id] = Object.assign(a, { bytes, url: URL.createObjectURL(new Blob([bytes], { type: a.type === 'jpg' ? 'image/jpeg' : 'image/png' })) }); }

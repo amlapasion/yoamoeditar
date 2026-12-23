@@ -1,4 +1,4 @@
-/* YO AMO EL PEDEFE · Editor PDF avanzado · núcleo: utilidades, UI común, carga diferida, almacenamiento local
+/* YO AMO EDITAR · Editor PDF avanzado · núcleo: utilidades, UI común, carga diferida, almacenamiento local
    (procede del editor PDF de FOTOPEA; todo el código vive en el espacio de nombres FP para no chocar con el resto de la web) */
 (function () {
   'use strict';
@@ -458,7 +458,7 @@
   window.addEventListener('beforeunload', (e) => { if (FP.isDirty()) { e.preventDefault(); e.returnValue = ''; } });
   FP.views = {};
   FP.current = null;
-  /* ---------- Integración en YO AMO EL PEDEFE: el editor se monta en #pdfed (pantalla completa bajo la cabecera) ---------- */
+  /* ---------- Integración en YO AMO EDITAR: el editor se monta en #pdfed (pantalla completa bajo la cabecera) ---------- */
   FP.mount = function () {
     let root = document.getElementById('pdfed');
     if (!root) { root = FP.h('div', { id: 'pdfed', class: 'fp ed' }); document.body.appendChild(root); FP.applyTheme(); }

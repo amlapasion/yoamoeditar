@@ -1,4 +1,4 @@
-/* YO AMO EL PEDEFE · Editor PDF · operaciones PDF: carga, exportación, conversión, páginas, compresión, OCR */
+/* YO AMO EDITAR · Editor PDF · operaciones PDF: carga, exportación, conversión, páginas, compresión, OCR */
 (function () {
   'use strict';
   const PO = FP.PDFOps = {};
@@ -287,7 +287,7 @@
       for (const o of p.objs) {
         if (o.type === 'note') {
           const r = rectPdf(vp, o.x, o.y, 22, 22); const c = PO.hexToRgb(o.color || '#ffd84d');
-          const annot = doc.context.obj({ Type: 'Annot', Subtype: 'Text', Rect: r, Name: 'Comment', Open: false, F: 4, C: [c.red, c.green, c.blue], T: PDFHexString.fromText(o.author || 'YO AMO EL PEDEFE'), Contents: PDFHexString.fromText(o.text || ''), M: PDFString.fromDate(new Date()) });
+          const annot = doc.context.obj({ Type: 'Annot', Subtype: 'Text', Rect: r, Name: 'Comment', Open: false, F: 4, C: [c.red, c.green, c.blue], T: PDFHexString.fromText(o.author || 'YO AMO EDITAR'), Contents: PDFHexString.fromText(o.text || ''), M: PDFString.fromDate(new Date()) });
           pg.node.addAnnot(doc.context.register(annot));
         } else if (o.type === 'link') {
           const r = rectPdf(vp, o.x, o.y, o.w, o.h); let a;
@@ -308,7 +308,7 @@
     const m = S.meta;
     if (m && m.strip) PO.stripMeta(doc);
     else {
-      if (m) { doc.setTitle(m.title || ''); doc.setAuthor(m.author || ''); doc.setSubject(m.subject || ''); doc.setKeywords((m.keywords || '').split(',').map(s => s.trim()).filter(Boolean)); doc.setCreator(m.creator || ''); doc.setProducer(m.producer || 'YO AMO EL PEDEFE'); }
+      if (m) { doc.setTitle(m.title || ''); doc.setAuthor(m.author || ''); doc.setSubject(m.subject || ''); doc.setKeywords((m.keywords || '').split(',').map(s => s.trim()).filter(Boolean)); doc.setCreator(m.creator || ''); doc.setProducer(m.producer || 'YO AMO EDITAR'); }
       doc.setModificationDate(new Date());
     }
     PO.gc(doc);

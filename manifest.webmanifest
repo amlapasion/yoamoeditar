@@ -1,7 +1,7 @@
 {
-  "name": "YO AMO EL PEDEFE · Herramientas PDF",
-  "short_name": "PEDEFE",
-  "description": "Herramientas PDF gratis que funcionan en tu dispositivo: editor, OCR, firma, conversiones y más. Tus archivos no salen de tu equipo.",
+  "name": "YO AMO EDITAR · PDF, imágenes y audio",
+  "short_name": "YO AMO EDITAR",
+  "description": "Herramientas gratis para PDF, imágenes y audio que funcionan en tu dispositivo: editor PDF, OCR, firma, conversiones, recortes y más. Tus archivos no salen de tu equipo.",
   "lang": "es",
   "dir": "ltr",
   "id": "./",

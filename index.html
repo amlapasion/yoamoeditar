@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2a1d5e"><link rel="icon" type="image/png" href="icons/favicon-32.png"><link rel="apple-touch-icon" href="icons/icon-180.png">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="PEDEFE"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<title>YO AMO EL PEDEFE · Herramientas PDF gratis</title>
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="YO AMO EDITAR"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>YO AMO EDITAR · PDF, imágenes y audio gratis</title>
 <style>
 :root{--ink:#14213d;--bg:#eef1f6;--ac:#e5174f;--ac2:#ffd23f;--mut:#5b6478;--ln:#d6dbe6}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -144,6 +144,15 @@ main{padding:14px 20px}
  .cat h2{font-size:13.5px;margin:12px 0 6px}
 }
 
+/* ===== Zonas PDF / Imágenes / Audio y botón del editor en la cabecera (1.11.0) ===== */
+#edb{flex:none;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:10px;padding:8px 13px;font:700 14px inherit;cursor:pointer;white-space:nowrap}
+#edb:hover{background:#ffffff33}
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 4px}
+.area{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 8px;border-radius:14px;border:1px solid #e6e9f3;background:#fff;font:inherit;color:var(--ink);cursor:pointer;box-shadow:0 1px 2px #101a3310;transition:all .15s}
+.area b{font-size:16px}.area small{font-size:12px;color:var(--mut);text-align:center}
+.area:hover{border-color:#c9cfe2}.area.on{background:linear-gradient(135deg,#e5174f,#ff5a4d);border-color:transparent;color:#fff;box-shadow:0 6px 16px #e5174f44}.area.on small{color:#ffe3ea}
+.row .apv{height:34px;max-width:46%;flex:none}.row .apv+span{flex:1;margin-left:10px}
+@media(max-width:600px){#edb span{display:none}#edb{padding:7px 10px}.area{padding:8px 4px}.area b{font-size:14px}.area small{display:none}.row{flex-wrap:wrap}.row .apv{max-width:100%;width:100%}}
 /* ===== Interior de las herramientas compacto (1.10.3) ===== */
 .top{gap:8px}.top h2{font-size:19px}
 .top+.muted,.muted{margin:2px 0 10px;font-size:13.5px}
@@ -168,7 +177,7 @@ main{padding:14px 20px}
 </style>
 </head><body>
 <div id="pbw"><div id="pb"></div></div>
-<header><h1 onclick="goHome()" style="cursor:pointer">YO AMO <b>EL PEDEFE</b></h1><button id="inst" type="button" hidden>📲 Instalar app</button><input id="q" type="search" placeholder="Buscar herramienta…" aria-label="Buscar herramienta"></header>
+<header><h1 onclick="goHome()" style="cursor:pointer">YO AMO <b>EDITAR</b></h1><button id="inst" type="button" hidden>📲 Instalar app</button><input id="q" type="search" placeholder="Buscar herramienta…" aria-label="Buscar herramienta"><button id="edb" type="button" onclick="openTool('editor')" title="Editor PDF avanzado: edita el documento como en Acrobat">🛠️ Editor PDF<span> avanzado</span></button></header>
 <main id="main"></main>
 <footer>Todo se procesa en tu navegador. Tus archivos no se envían a ningún servidor.<br><small id="ver"></small></footer>
 <button id="up" type="button" aria-label="Subir al principio" title="Subir al principio">↑</button>
@@ -268,7 +277,7 @@ function renderTool(id){camStop();const t=T.find(x=>x.id==id);(S.files||[]).forE
  inp.onchange=go(async()=>{await addFiles(inp.files);inp.value=''});
  dz.ondragover=e=>{e.preventDefault();dz.classList.add('ov')};dz.ondragleave=()=>dz.classList.remove('ov');
  dz.ondrop=go(async e=>{e.preventDefault();dz.classList.remove('ov');await addFiles(e.dataTransfer.files)});
- const opts=H('div',{class:'opts',id:'opts'});if(O[t.k]){opts.innerHTML=typeof O[t.k]=='function'?O[t.k]():'';opts.oninput=()=>{t.k=='compress'&&updEst();t.k=='sign'&&(signMode(),SG.place&&SG.place())};if(t.k=='num')setTimeout(()=>{if($('#o_pv'))$('#o_pv').onclick=numPrev},0);if(t.k=='sign')setTimeout(()=>{if(MOB!='pc'&&$('#o_sm'))$('#o_sm').value='m';signMode()},0);if(t.k=='imgconv')setTimeout(webpUI,0);if(PV[t.k]){setTimeout(()=>{if(S.t==t&&opts.isConnected)PV[t.k]()},0);opts.addEventListener('input',()=>PV[t.k]())}}
+ const opts=H('div',{class:'opts',id:'opts'});if(O[t.k]){opts.innerHTML=typeof O[t.k]=='function'?O[t.k]():'';opts.oninput=()=>{t.k=='compress'&&updEst();t.k=='sign'&&(signMode(),SG.place&&SG.place())};if(t.k=='num')setTimeout(()=>{if($('#o_pv'))$('#o_pv').onclick=numPrev},0);if(t.k=='sign')setTimeout(()=>{if(MOB!='pc'&&$('#o_sm'))$('#o_sm').value='m';signMode()},0);if(t.k=='imgconv')setTimeout(webpUI,0);if(UI[t.k])setTimeout(()=>{if(S.t==t)UI[t.k]()},0);if(PV[t.k]){setTimeout(()=>{if(S.t==t&&opts.isConnected)PV[t.k]()},0);opts.addEventListener('input',()=>PV[t.k]())}}
  m.append(H('div',{class:'top'},H('button',{class:'btn',onclick:goHome},'← Volver'),H('h2',{},t.i+' '+t.n),H('button',{class:'btn',onclick:()=>{renderTool(id);scrollTo(0,0)}},'Borrar y empezar de nuevo')),
   H('p',{class:'muted'},t.d),...(t.cam?[camUI()]:[]),dz,H('div',{id:'files'}),opts,H('div',{class:'bar',id:'bar'}),H('div',{class:'grid',id:'grid'}),
   H('div',{id:'act'},...(t.act?[H('button',{class:'btn pri',id:'go',onclick:go(run)},t.act)]:[]),H('div',{id:'st'})),H('div',{id:'res'}));
@@ -289,7 +298,7 @@ const fileOf=u=>S.files.find(f=>f.uid==u);
 async function addFiles(list,o={}){await wr;const t=S.t,k=t.k;list=[...list];if(!list.length)return;
  if(IMGK.includes(k)){for(const f of list){if(!isImgFile(f)){err(`«${f.name}» no es una imagen.`);continue}
    S.files.push({uid:++uid,name:f.name,type:f.type,bytes:await f.arrayBuffer(),size:f.size,thumb:/tiff?$/i.test(f.name)||/svg/i.test(f.name+f.type)?null:URL.createObjectURL(f)})}return renderFiles()}
- if(k=='audioconv'){for(const f of list){if(!isAudioFile(f)){err(new Error(`«${f.name}» no es un archivo de audio.`));continue}S.files.push({uid:++uid,name:f.name,type:f.type,bytes:await f.arrayBuffer(),size:f.size})}return renderFiles()}
+ if(AUDK.includes(k)){for(const f of list){if(!isAudioFile(f)){err(new Error(`«${f.name}» no es un archivo de audio.`));continue}S.files.push({uid:++uid,name:f.name,type:f.type,bytes:await f.arrayBuffer(),size:f.size})}return renderFiles()}
  if(k=='txt2pdf'){const f=list[0];$('#o_txt').value=await f.text();S.files=[{uid:++uid,name:f.name,size:f.size}];return renderFiles()}
  if(t.raw){const f=list[0];S.files=[{uid:++uid,name:f.name,bytes:await f.arrayBuffer(),size:f.size}];return renderFiles()}
  if(!t.multi&&!o.ins){S.files=[];S.pages=[];S.sel.clear()}
@@ -306,7 +315,7 @@ function renderFiles(){const t=S.t,fs=$('#files');if(!fs)return;fs.replaceChildr
  $('#dz').style.display=(S.files.length&&!t.multi)?'none':'';
  S.files.forEach((f,x)=>{const b=[];
   if(t.k=='ocrimg')b.push(H('button',{class:'btn',title:'Girar 90°',onclick:go(()=>rotFile(f))},'↻ Girar'));
-  if(IMGK.includes(t.k))b.push(H('button',{class:'btn',onclick:()=>{if(x>0){[S.files[x-1],S.files[x]]=[S.files[x],S.files[x-1]];renderFiles()}}},'▲'),H('button',{class:'btn',onclick:()=>{if(x<S.files.length-1){[S.files[x+1],S.files[x]]=[S.files[x],S.files[x+1]];renderFiles()}}},'▼'));
+  if(IMGK.includes(t.k)||t.k=='audiojoin')b.push(H('button',{class:'btn',onclick:()=>{if(x>0){[S.files[x-1],S.files[x]]=[S.files[x],S.files[x-1]];renderFiles()}}},'▲'),H('button',{class:'btn',onclick:()=>{if(x<S.files.length-1){[S.files[x+1],S.files[x]]=[S.files[x],S.files[x+1]];renderFiles()}}},'▼'));
   b.push(H('button',{class:'btn',onclick:()=>{const rm=S.files.splice(x,1)[0];if(rm.thumb)URL.revokeObjectURL(rm.thumb);S.pages=S.pages.filter(p=>p.f!=f.uid);renderFiles();renderPages()}},'✕ Quitar'));
   fs.append(H('div',{class:'row'},...(f.thumb?[H('img',{src:f.thumb,class:'tn',alt:''})]:[]),H('span',{},f.name+' · '+kb(f.size)+(f.n?' · '+f.n+' pág.':'')),H('div',{},...b)))})}
 
@@ -337,12 +346,13 @@ async function openModal(x){const p=S.pages[x];if(!p)return;const m=$('#md');if(
 $('#mx').onclick=()=>{$('#md').hidden=true;ovClosed()};$('#mp').onclick=()=>openModal($('#md')._x-1);$('#mn').onclick=()=>openModal($('#md')._x+1);
 
 /* ---- Resultados ---- */
-function setRes(r){S.res=r;const e=$('#res');e.replaceChildren();if(!r.length)return;e.append(H('h2',{},'Resultado'));
- r.forEach(o=>e.append(H('div',{class:'row'},H('span',{},o.name+' · '+kb(o.blob.size)+(o.note?' · '+o.note:'')),H('div',{},H('button',{class:'btn',onclick:()=>dl(o.blob,o.name)},'Descargar'),...(o.blob.type=='application/pdf'?[H('button',{class:'btn',onclick:go(()=>viewPdf(o.blob,o.name,o.page||1,o.pw))},'Ver PDF')]:[]),...(o.orig?[H('button',{class:'btn',onclick:go(()=>cmp(o.orig,o.blob))},'Comparar'),...(o.blob.size>=o.orig.size?[H('button',{class:'btn',onclick:()=>dl(new Blob([o.orig.bytes],{type:'application/pdf'}),o.orig.name)},'Conservar original')]:[])]:[])))));
+function setRes(r){(S.resU||[]).forEach(u=>URL.revokeObjectURL(u));S.resU=[];S.res=r;const e=$('#res');e.replaceChildren();if(!r.length)return;e.append(H('h2',{},'Resultado'));
+ const pv=o=>{const ty=o.blob.type||'';if(!/^(image\/(jpeg|png|webp|gif)|audio\/)/.test(ty)||o.blob.size>60e6)return[];const u=URL.createObjectURL(o.blob);S.resU.push(u);return ty[0]=='i'?[H('img',{src:u,class:'tn',alt:''})]:[H('audio',{src:u,controls:'',preload:'metadata',class:'apv'})]};
+ r.forEach(o=>e.append(H('div',{class:'row'},...pv(o),H('span',{},o.name+' · '+kb(o.blob.size)+(o.note?' · '+o.note:'')),H('div',{},H('button',{class:'btn',onclick:()=>dl(o.blob,o.name)},'Descargar'),...(o.blob.type=='application/pdf'?[H('button',{class:'btn',onclick:go(()=>viewPdf(o.blob,o.name,o.page||1,o.pw))},'Ver PDF')]:[]),...(o.orig?[H('button',{class:'btn',onclick:go(()=>cmp(o.orig,o.blob))},'Comparar'),...(o.blob.size>=o.orig.size?[H('button',{class:'btn',onclick:()=>dl(new Blob([o.orig.bytes],{type:'application/pdf'}),o.orig.name)},'Conservar original')]:[])]:[])))));
  if(r.length>1)e.append(H('button',{class:'btn pri',onclick:go(zip)},'Descargar todo en ZIP'));
  e.scrollIntoView({behavior:'smooth'})}
 async function zip(){const z=new JSZip();S.res.forEach(o=>z.file(o.name,o.blob));
- dl(await z.generateAsync({type:'blob'},m=>prog(m.percent/100,'Creando ZIP…')),'pedefe.zip')}
+ dl(await z.generateAsync({type:'blob'},m=>prog(m.percent/100,'Creando ZIP…')),'yo-amo-editar.zip')}
 const pdfBlob=b=>new Blob([b],{type:'application/pdf'});
 
 /* ============ Motor PDF ============ */
@@ -838,6 +848,7 @@ function mobInit(){const o=$('#m_open');if(!o||o._i)return;o._i=1;
 /* Criterio: MAYOR = cambio incompatible · MENOR = herramienta o función nueva · PARCHE = corrección.
    Al modificar el proyecto, añade una entrada AL PRINCIPIO de CHANGELOG: el pie de página y la versión interna salen de ahí. */
 const CHANGELOG=[
+ ['1.11.0','La web pasa a llamarse YO AMO EDITAR. Portada ordenada en tres zonas: PDF, Imágenes y Audio. Nuevas herramientas de imagen: redimensionar, comprimir, recortar, girar y voltear, ajustar color y marca de agua. Nuevas herramientas de audio: grabadora de voz, recortar con fundidos, unir, volumen y normalizar, velocidad e invertir. Vista previa de imágenes y reproductor en los resultados. El Editor PDF avanzado se abre desde el botón de la cabecera (ya no está en la portada)'],
  ['1.10.3','Interior de las herramientas más compacto: zona de arrastre, opciones, botones, lista de archivos y miniaturas ocupan menos. Casillas de opciones alineadas en el móvil. Corrección: aviso de error al cambiar muy rápido de herramienta'],
  ['1.10.2','Portada más compacta (Editor PDF avanzado y tarjetas más pequeñas). Editor en móvil: menú único «☰ Menú», botón «Guardar» siempre visible, paneles con botón de cerrar y botones para abrirlos al principio de la barra, mover páginas sin arrastrar, teclado al añadir texto en iPhone, proyectos .pedefe seleccionables en iPhone/Android y páginas que ya no salen en blanco al hacer mucho zoom. Correcciones: la barra de opciones y el contador de elementos se actualizan al crear, borrar o deshacer; imágenes colocadas dentro de la página; pantalla completa avisa si no es posible. Más rápido: miniaturas en caché, autoguardado y proyectos sin recomprimir. «Dividir PDF» propone intervalos según las páginas del documento'],
  ['1.10.1','Móvil: el selector de archivos del editor ya no descarta la elección y los menús responden al toque (iPhone/iPad). OCR: línea de carga con fases, porcentaje y segundos, tiempos máximos con alternativa y menos memoria con fotos grandes. Avisos visibles de errores'],
@@ -854,7 +865,7 @@ const CHANGELOG=[
  ['1.1.0','Conversiones Office, compresión avanzada'],
  ['1.0.0','Versión inicial']];
 const APP_VERSION=CHANGELOG[0][0];
-$('#ver').textContent='YO AMO EL PEDEFE · Versión '+APP_VERSION;
+$('#ver').textContent='YO AMO EDITAR · Versión '+APP_VERSION;
 
 /* ============ PDF protegidos: detección, ventana de contraseña y descifrado local ============ */
 function askPw(name,bad){return new Promise(res=>{const m=$('#pw'),i=$('#pwi');$('#pwn').textContent=`«${name}» está protegido con contraseña. Se abre solo en tu navegador.`;
@@ -1186,8 +1197,8 @@ X.imgconv=async()=>{const fmt=$('#o_of').value,q=+$('#o_q').value,bg=$('#o_bg').
 const c0=c=>{c.width=c.height=0};
 
 /* ---------- Audio: decodifica el navegador; salida WAV (PCM) y FLAC (codificador propio) ---------- */
-const AUD_ACC='audio/*,.mp3,.wav,.aac,.flac,.ogg,.oga,.opus,.m4a';
-const isAudioFile=f=>/^audio\//.test(f.type)||/\.(mp3|wav|aac|flac|ogg|oga|opus|m4a)$/i.test(f.name);
+const AUD_ACC='audio/*,.mp3,.wav,.aac,.flac,.ogg,.oga,.opus,.m4a,.webm';
+const isAudioFile=f=>/^audio\//.test(f.type)||/\.(mp3|wav|aac|flac|ogg|oga|opus|m4a|webm)$/i.test(f.name);
 function probeRate(u){const le=o=>u[o]|(u[o+1]<<8)|(u[o+2]<<16)|((u[o+3]<<24)>>>0);
  if(u[0]==82&&u[1]==73&&u[2]==70&&u[3]==70)return le(24);
  if(u[0]==102&&u[1]==76&&u[2]==97&&u[3]==67)return(u[18]<<12)|(u[19]<<4)|(u[20]>>4);
@@ -1247,30 +1258,208 @@ X.audioconv=async()=>{const fmt=$('#o_af').value,bits=+$('#o_ab').value,tr=+$('#
   r.push({name:nm,blob,note:`${ab.sampleRate} Hz · ${chs.length} canal(es) · ${bits} bits · ${ab.duration.toFixed(1)} s${tr==0&&!pr?' · frecuencia original no legible: se usó 44100 Hz':''}`});await tick()}
  setRes(r)};
 
+/* ============ Herramientas de imagen (1.11.0): todo con canvas en este dispositivo ============ */
+IMGK.push('imgresize','imgcompress','imgrotate','imgcrop','imgadjust','imgwm');
+const imgOutUI=(extra='')=>`<label>Formato de salida<select id="o_of"><option value="same">Igual que el original</option><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></label><label>Calidad (JPG y WEBP)<input id="o_q" type="range" min=".4" max="1" step=".02" value=".9"></label>${extra}`;
+const IMG_NOTE='<p class="muted" style="grid-column:1/-1">Entradas: JPG, PNG, WEBP, BMP, GIF (1.er fotograma), TIFF y SVG. «Igual que el original» guarda JPG, PNG y WEBP en su formato y el resto en PNG. Se aplica la orientación EXIF y se descartan los metadatos.</p>';
+async function encImg(cv,fmt,ext,q){ext=ext=='jpeg'?'jpg':ext;let f=fmt=='same'?(['jpg','png','webp'].includes(ext)?ext:'png'):fmt,b,note='';
+ if(f=='webp'){b=await cvBlob(cv,'image/webp',q);if(!b||b.type!='image/webp'){f='png';note='este navegador no crea WEBP: se guardó PNG'}}
+ if(f=='jpg')b=await cvBlob(flat(cv,'#ffffff'),'image/jpeg',q);else if(f=='png')b=await cvBlob(cv,'image/png');
+ return{b,f,note}}
+// redimensiona por pasos de la mitad: mucha mejor calidad al reducir mucho (también en Safari)
+function scaleCv(src,w,h){w=Math.max(1,Math.round(w));h=Math.max(1,Math.round(h));let c=src;
+ while(c.width/2>=w&&c.height/2>=h){const n=H('canvas');n.width=Math.round(c.width/2);n.height=Math.round(c.height/2);const x=n.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,n.width,n.height);if(c!==src)c0(c);c=n}
+ const o=H('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);if(c!==src)c0(c);return o}
+async function imgEach(sfx,fn,o={}){const fmt=$('#o_of')?$('#o_of').value:'same',q=$('#o_q')?+$('#o_q').value:.9,r=[],used={};
+ for(let i=0;i<S.files.length;i++){const f=S.files[i];let its;try{its=await loadImgs(f,true)}catch(e){throw new Error(`«${f.name}»: ${e.message}`)}
+  for(const it of its){const src=it.cv||bmCanvas(it.bm);it.bm&&it.bm.close();const cv=await fn(src,it);
+   const{b,f:of,note}=await encImg(cv,o.fmt?o.fmt(it,src):fmt,it.ext,o.q?o.q():q);
+   let nm=`${it.name}${sfx}.${of}`;if(used[nm])nm=`${it.name}${sfx}_${used[nm]+1}.${of}`;used[`${it.name}${sfx}.${of}`]=(used[`${it.name}${sfx}.${of}`]||0)+1;
+   const res={name:nm,blob:b,note:`${cv.width}×${cv.height} px`+(note?' · '+note:'')};o.post&&o.post(res,f,its.length);r.push(res);if(cv!==src)c0(cv);c0(src)}
+  prog((i+1)/S.files.length,`Imagen ${i+1} de ${S.files.length}…`);await tick()}
+ setRes(r)}
+
+O.imgresize=()=>`<label>Cómo<select id="o_rm"><option value="fit">Que quepa en un ancho y alto máximos</option><option value="pct">Porcentaje</option><option value="w">Ancho exacto (alto proporcional)</option><option value="h">Alto exacto (ancho proporcional)</option><option value="exact">Ancho y alto exactos (puede deformar)</option></select></label>
+<label>Ancho (px)<input id="o_rw" type="number" min="1" value="1920"></label><label>Alto (px)<input id="o_rh" type="number" min="1" value="1080"></label><label>Porcentaje (%)<input id="o_rp" type="number" min="1" max="1000" value="50"></label>
+<label><span><input type="checkbox" id="o_nu" checked> No ampliar las imágenes más pequeñas</span></label>${imgOutUI()}${IMG_NOTE}`;
+X.imgresize=()=>{const m=$('#o_rm').value,W=+$('#o_rw').value,Hh=+$('#o_rh').value,P=+$('#o_rp').value/100,nu=$('#o_nu').checked;
+ if(m!='pct'&&m!='h'&&!(W>0))throw new Error('Escribe un ancho válido.');if((m=='fit'||m=='h'||m=='exact')&&!(Hh>0))throw new Error('Escribe un alto válido.');if(m=='pct'&&!(P>0))throw new Error('Escribe un porcentaje válido.');
+ return imgEach('_redimensionada',src=>{const w=src.width,h=src.height;let s=1,nw,nh;
+  if(m=='exact'){nw=W;nh=Hh}else{s=m=='pct'?P:m=='w'?W/w:m=='h'?Hh/h:Math.min(W/w,Hh/h);if(nu)s=Math.min(1,s);nw=w*s;nh=h*s}
+  if(nu&&m=='exact'&&(nw>w||nh>h)){nw=Math.min(nw,w);nh=Math.min(nh,h)}
+  if(Math.round(nw)*Math.round(nh)>60e6)throw new Error('El tamaño pedido es demasiado grande (más de 60 megapíxeles).');
+  return scaleCv(src,nw,nh)})};
+
+O.imgcompress=()=>`<label>Formato<select id="o_of"><option value="auto">Automático (JPG; WEBP o PNG si hay transparencia)</option><option value="jpg">JPG</option><option value="webp">WEBP (suele ser más pequeño)</option><option value="same">Igual que el original</option></select></label>
+<label>Calidad<input id="o_q" type="range" min=".3" max=".95" step=".05" value=".75"></label>
+<label>Lado más largo como máximo<select id="o_mx"><option value="0">Sin cambiar el tamaño</option><option value="4096">4096 px</option><option value="2560">2560 px</option><option value="1920" selected>1920 px (Full HD)</option><option value="1280">1280 px</option><option value="1024">1024 px</option><option value="800">800 px</option></select></label>
+<p class="muted" style="grid-column:1/-1">Si el resultado ocupa más que el original, se conserva el original sin cambios. Los PNG con transparencia en «Automático» se guardan como WEBP (o PNG si el navegador no puede crear WEBP).</p>`;
+X.imgcompress=()=>{const mx=+$('#o_mx').value,sel=$('#o_of').value;
+ return imgEach('_comprimida',src=>{const L=Math.max(src.width,src.height);return mx&&L>mx?scaleCv(src,src.width*mx/L,src.height*mx/L):src},
+  {fmt:(it,src)=>sel!='auto'?sel:hasAlpha(src)?'webp':'jpg',
+   post:(res,f,n)=>{if(n>1)return;if(res.blob.size>=f.size&&!/svg|tiff?|bmp|gif/i.test(f.name)){res.blob=new Blob([f.bytes],{type:f.type||'application/octet-stream'});res.name=f.name;res.note='ya estaba optimizada: se conserva el original'}else res.note+=` · antes ${kb(f.size)} (−${Math.max(0,Math.round(100-res.blob.size/f.size*100))} %)`}})};
+
+O.imgrotate=()=>`<label>Girar<select id="o_ro"><option value="0">No girar</option><option value="90" selected>90° a la derecha</option><option value="180">180°</option><option value="270">90° a la izquierda</option></select></label>
+<label><span><input type="checkbox" id="o_fh"> Voltear en horizontal (espejo)</span></label><label><span><input type="checkbox" id="o_fv"> Voltear en vertical</span></label>${imgOutUI()}`;
+X.imgrotate=()=>{const a=+$('#o_ro').value,fh=$('#o_fh').checked,fv=$('#o_fv').checked;if(!a&&!fh&&!fv)throw new Error('Elige un giro o un volteo.');
+ return imgEach('_girada',src=>{const sw=a%180!=0,c=H('canvas');c.width=sw?src.height:src.width;c.height=sw?src.width:src.height;const x=c.getContext('2d');
+  x.translate(c.width/2,c.height/2);x.rotate(a*Math.PI/180);x.scale(fh?-1:1,fv?-1:1);x.drawImage(src,-src.width/2,-src.height/2);return c})};
+
+O.imgcrop=()=>`<label>Recortar<select id="o_cm"><option value="1:1">Cuadrado 1:1</option><option value="4:3">4:3</option><option value="3:4">3:4 (vertical)</option><option value="16:9">16:9</option><option value="9:16">9:16 (historias)</option><option value="3:2">3:2</option><option value="2:3">2:3 (vertical)</option><option value="1:1.4142">A4 vertical</option><option value="1.4142:1">A4 horizontal</option><option value="c">Proporción personalizada</option><option value="px">Quitar píxeles de los bordes</option></select></label>
+<label>Proporción personalizada (ancho:alto)<input id="o_cr" value="5:4"></label>
+<label>Zona que se conserva<select id="o_cp"><option value="c">Centro</option><option value="s">Arriba / izquierda</option><option value="e">Abajo / derecha</option></select></label>
+<label>Bordes en px (arriba, derecha, abajo, izquierda)<input id="o_cb" value="0, 0, 0, 0"></label>${imgOutUI()}`;
+X.imgcrop=()=>{const m=$('#o_cm').value,pos=$('#o_cp').value;let R=0,B=[0,0,0,0];
+ if(m=='px'){B=$('#o_cb').value.split(/[,;\s]+/).filter(Boolean).map(Number);if(B.length==1)B=[B[0],B[0],B[0],B[0]];if(B.length!=4||B.some(v=>!(v>=0)))throw new Error('Escribe los cuatro bordes en píxeles, por ejemplo «10, 0, 10, 0».')}
+ else{const[a,b]=(m=='c'?$('#o_cr').value:m).split(/[:x×/]/).map(v=>+v.replace(',','.'));if(!(a>0&&b>0))throw new Error('Escribe la proporción como ancho:alto, por ejemplo «5:4».');R=a/b}
+ return imgEach('_recortada',src=>{const w=src.width,h=src.height;let sx,sy,cw,ch;
+  if(m=='px'){sy=B[0];sx=B[3];cw=w-B[1]-B[3];ch=h-B[0]-B[2];if(cw<1||ch<1)throw new Error(`Los bordes son mayores que la imagen (${w}×${h} px).`)}
+  else{if(w/h>R){ch=h;cw=Math.round(h*R)}else{cw=w;ch=Math.round(w/R)}const k=pos=='c'?.5:pos=='s'?0:1;sx=Math.round((w-cw)*k);sy=Math.round((h-ch)*k)}
+  const c=H('canvas');c.width=cw;c.height=ch;c.getContext('2d').drawImage(src,sx,sy,cw,ch,0,0,cw,ch);return c})};
+
+O.imgadjust=()=>`<label>Brillo<input id="o_jb" type="range" min="-100" max="100" value="0"></label><label>Contraste<input id="o_jc" type="range" min="-100" max="100" value="0"></label><label>Saturación<input id="o_js" type="range" min="-100" max="100" value="0"></label>
+<label>Efecto<select id="o_je"><option value="">Ninguno</option><option value="gray">Escala de grises</option><option value="bw">Blanco y negro (documentos)</option><option value="sepia">Sepia</option><option value="inv">Negativo</option></select></label>${imgOutUI()}
+<p class="muted" style="grid-column:1/-1">Los ajustes se aplican píxel a píxel en tu dispositivo, igual en todos los navegadores.</p>`;
+X.imgadjust=()=>{const br=+$('#o_jb').value*2.55,ct=+$('#o_jc').value,sa=1+$('#o_js').value/100,ef=$('#o_je').value,cf=(259*(ct*2.55+255))/(255*(259-ct*2.55));
+ if(!br&&!ct&&sa==1&&!ef)throw new Error('Mueve algún ajuste o elige un efecto.');
+ return imgEach('_ajustada',src=>{const x=src.getContext('2d'),d=x.getImageData(0,0,src.width,src.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){let r=p[i],g=p[i+1],b=p[i+2];r=cf*(r+br-128)+128;g=cf*(g+br-128)+128;b=cf*(b+br-128)+128;
+   const l=.299*r+.587*g+.114*b;if(sa!=1){r=l+(r-l)*sa;g=l+(g-l)*sa;b=l+(b-l)*sa}
+   if(ef=='gray')r=g=b=l;else if(ef=='bw')r=g=b=l>140?255:0;else if(ef=='sepia'){const R=.393*r+.769*g+.189*b,G=.349*r+.686*g+.168*b,B=.272*r+.534*g+.131*b;r=R;g=G;b=B}else if(ef=='inv'){r=255-r;g=255-g;b=255-b}
+   p[i]=r;p[i+1]=g;p[i+2]=b}x.putImageData(d,0,0);return src})};
+
+O.imgwm=()=>`<label>Texto<input id="o_wt" value="© Mi nombre"></label><label>Tamaño de la letra (% del ancho de la imagen)<input id="o_wz" type="range" min="1" max="20" step=".5" value="5"></label><label>Opacidad<input id="o_wo" type="range" min=".05" max="1" step=".05" value=".5"></label>
+<label>Posición<select id="o_wp"><option value="br">Abajo a la derecha</option><option value="bl">Abajo a la izquierda</option><option value="tr">Arriba a la derecha</option><option value="tl">Arriba a la izquierda</option><option value="c">Centro</option><option value="d">Centro en diagonal</option><option value="m">Mosaico en diagonal</option></select></label>
+<label>Color<input id="o_wc" type="color" value="#ffffff"></label><label><span><input type="checkbox" id="o_ws" checked> Sombra para que se lea sobre cualquier fondo</span></label>${imgOutUI()}`;
+X.imgwm=()=>{const tx=$('#o_wt').value.trim(),z=+$('#o_wz').value/100,op=+$('#o_wo').value,ps=$('#o_wp').value,col=$('#o_wc').value,sh=$('#o_ws').checked;if(!tx)throw new Error('Escribe el texto de la marca de agua.');
+ return imgEach('_marca',src=>{const x=src.getContext('2d'),w=src.width,h=src.height,fs=Math.max(8,Math.round(Math.max(w,h*.75)*z)),m=Math.round(fs*.6);
+  x.save();x.globalAlpha=op;x.fillStyle=col;x.font=`bold ${fs}px Arial, Helvetica, sans-serif`;if(sh){x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=fs/8;x.shadowOffsetX=x.shadowOffsetY=Math.max(1,fs/24)}
+  const tw=x.measureText(tx).width;x.textBaseline='middle';
+  if(ps=='m'){x.translate(w/2,h/2);x.rotate(-Math.PI/6);const sx=tw+fs*2,sy=fs*3,D=Math.hypot(w,h);for(let yy=-D/2;yy<D/2;yy+=sy)for(let xx=-D/2+((yy/sy)%2?sx/2:0);xx<D/2;xx+=sx)x.fillText(tx,xx,yy)}
+  else if(ps=='d'){x.translate(w/2,h/2);x.rotate(-Math.atan2(h,w));x.textAlign='center';x.fillText(tx,0,0)}
+  else{const X0=ps=='c'?w/2:ps[1]=='r'?w-m:m,Y0=ps=='c'?h/2:ps[0]=='b'?h-m-fs/2:m+fs/2;x.textAlign=ps=='c'?'center':ps[1]=='r'?'right':'left';x.fillText(tx,X0,Y0)}
+  x.restore();return src})};
+
+/* ============ Herramientas de audio (1.11.0): decodifica el navegador; salida WAV o FLAC ============ */
+const AUDK=['audioconv','audiotrim','audiovol','audiojoin','audiospeed','audiorec'];
+const AUD_OUT=(orig)=>`<label>Guardar como<select id="o_af">${orig?'<option value="orig">Original del navegador (más pequeño)</option>':''}<option value="wav">WAV (sin pérdida)</option><option value="flac">FLAC (sin pérdida, comprimido)</option></select></label><label>Profundidad (WAV y FLAC)<select id="o_ab"><option value="16">16 bits</option><option value="24">24 bits</option></select></label>`;
+const AUD_LIM='<p class="muted" style="grid-column:1/-1">Las salidas son WAV o FLAC: crear MP3, AAC u OGG exigiría codificadores externos que esta web no descarga. Se pueden abrir los formatos que entienda este navegador.</p>';
+const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+':'+(s-m*60).toFixed(1).padStart(4,'0')};
+const tsec=v=>{v=String(v||'').trim().replace(',','.');if(!v)return NaN;return v.split(':').reduce((a,p)=>a*60+(+p),0)};
+async function decAud(f,rate){const pr=probeRate(new Uint8Array(f.bytes));try{return await new OfflineAudioContext(2,1,rate||pr||44100).decodeAudioData(f.bytes.slice(0))}catch(e){throw new Error(`«${f.name}»: tu navegador no puede decodificar este audio (${AUDIO_CAP()}).`)}}
+const abChs=ab=>[...Array(ab.numberOfChannels).keys()].map(k=>ab.getChannelData(k));
+function audEnc(chs,rate){const fmt=$('#o_af').value,bits=+$('#o_ab').value;if(fmt=='wav')return{blob:encWav(chs,rate,bits),ext:'wav'};
+ const mx=2**(bits-1);return{blob:encFlac(chs.map(c=>{const o=new Int32Array(c.length);for(let j=0;j<c.length;j++)o[j]=Math.max(-mx,Math.min(mx-1,Math.round(c[j]*mx)));return o}),rate,bits),ext:'flac'}}
+async function audEach(sfx,fn){const r=[];
+ for(let i=0;i<S.files.length;i++){const f=S.files[i];prog(i/S.files.length,`Decodificando ${f.name}…`);await tick();const ab=await decAud(f);
+  const o=await fn(ab,f);prog((i+.6)/S.files.length,'Codificando…');await tick();const{blob,ext}=audEnc(o.chs,o.rate||ab.sampleRate);
+  r.push({name:base(f.name)+sfx+'.'+ext,blob,note:`${fmtT(o.chs[0].length/(o.rate||ab.sampleRate))} · ${o.chs.length} canal(es)`+(o.note?' · '+o.note:'')})}
+ setRes(r)}
+
+O.audiotrim=()=>`<label>Desde (segundos o m:ss)<input id="o_t0" value="0" inputmode="decimal"></label><label>Hasta (vacío = hasta el final)<input id="o_t1" placeholder="por ejemplo 1:30" inputmode="decimal"></label>
+<label>Fundido de entrada (s)<input id="o_fi" type="number" min="0" step=".5" value="0"></label><label>Fundido de salida (s)<input id="o_fo" type="number" min="0" step=".5" value="0"></label>${AUD_OUT()}${AUD_LIM}`;
+X.audiotrim=()=>{const a=tsec($('#o_t0').value)||0,bRaw=$('#o_t1').value.trim(),b=tsec(bRaw),fi=+$('#o_fi').value||0,fo=+$('#o_fo').value||0;
+ if(bRaw&&!(b>a))throw new Error('«Hasta» tiene que ser mayor que «Desde».');
+ return audEach('_recortado',ab=>{const R=ab.sampleRate,s0=Math.round(a*R),s1=Math.min(ab.length,bRaw?Math.round(b*R):ab.length);
+  if(s0>=ab.length)throw new Error(`«Desde» (${fmtT(a)}) pasa del final del audio (${fmtT(ab.duration)}).`);
+  const n=s1-s0,ni=Math.min(n,Math.round(fi*R)),no=Math.min(n,Math.round(fo*R));
+  return{chs:abChs(ab).map(c=>{const o=c.slice(s0,s1);for(let j=0;j<ni;j++)o[j]*=j/ni;for(let j=0;j<no;j++)o[n-1-j]*=j/no;return o}),note:`de ${fmtT(s0/R)} a ${fmtT(s1/R)}`}})};
+
+O.audiovol=()=>`<label>Qué hacer<select id="o_vm"><option value="norm">Normalizar (subir al máximo sin saturar)</option><option value="gain">Subir o bajar el volumen</option></select></label>
+<label>Pico al normalizar (dB)<input id="o_vp" type="number" max="0" step=".5" value="-1"></label><label>Cambio de volumen (dB, + sube, − baja)<input id="o_vg" type="number" min="-40" max="40" step="1" value="6"></label>
+<label><span><input type="checkbox" id="o_vl" checked> Evitar saturación al subir (limita el pico a 0 dB)</span></label>${AUD_OUT()}${AUD_LIM}`;
+X.audiovol=()=>{const md=$('#o_vm').value,pk=Math.min(0,+$('#o_vp').value||0),gd=+$('#o_vg').value||0,lim=$('#o_vl').checked;if(md=='gain'&&!gd)throw new Error('Escribe cuántos dB subir o bajar.');
+ return audEach('_volumen',ab=>{const chs=abChs(ab);let peak=0;for(const c of chs)for(let j=0;j<c.length;j++){const v=Math.abs(c[j]);if(v>peak)peak=v}
+  if(!peak)throw new Error('El audio está en silencio.');let g=md=='norm'?10**(pk/20)/peak:10**(gd/20),note='';
+  if(md=='gain'&&lim&&peak*g>1){g=1/peak;note='limitado para no saturar'}
+  return{chs:chs.map(c=>{const o=new Float32Array(c.length);for(let j=0;j<c.length;j++)o[j]=c[j]*g;return o}),note:`${g>=1?'+':''}${(20*Math.log10(g)).toFixed(1)} dB`+(note?' · '+note:'')}})};
+
+O.audiojoin=()=>`<label>Silencio entre audios (s)<input id="o_jg" type="number" min="0" step=".5" value="0"></label>
+<label>Frecuencia de muestreo<select id="o_jr"><option value="0">La del primer audio</option><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option></select></label>${AUD_OUT()}
+<p class="muted" style="grid-column:1/-1">Se unen en el orden de la lista (usa ▲ ▼ para cambiarlo). Si hay audios mono y estéreo, el resultado es estéreo.</p>`;
+X.audiojoin=async()=>{if(S.files.length<2)throw new Error('Añade al menos dos audios para unirlos.');const gap=Math.max(0,+$('#o_jg').value||0);let R=+$('#o_jr').value;
+ const abs=[];for(let i=0;i<S.files.length;i++){prog(i/S.files.length*.7,`Decodificando ${S.files[i].name}…`);await tick();if(!R){R=probeRate(new Uint8Array(S.files[0].bytes))||44100}abs.push(await decAud(S.files[i],R))}
+ const C=Math.min(2,Math.max(...abs.map(a=>a.numberOfChannels))),G=Math.round(gap*R),N=abs.reduce((s,a)=>s+a.length,0)+G*(abs.length-1),out=[...Array(C)].map(()=>new Float32Array(N));let o=0;
+ abs.forEach((a,i)=>{for(let k=0;k<C;k++)out[k].set(a.getChannelData(Math.min(k,a.numberOfChannels-1)),o);o+=a.length+(i<abs.length-1?G:0)});
+ prog(.8,'Codificando…');await tick();const{blob,ext}=audEnc(out,R);setRes([{name:base(S.files[0].name)+'_unido.'+ext,blob,note:`${abs.length} audios · ${fmtT(N/R)} · ${R} Hz`}])};
+
+O.audiospeed=()=>`<label>Velocidad<select id="o_sp"><option value=".5">0,5× (más lento)</option><option value=".75">0,75×</option><option value="1">1× (sin cambio)</option><option value="1.25">1,25×</option><option value="1.5" selected>1,5×</option><option value="2">2× (más rápido)</option></select></label>
+<label><span><input type="checkbox" id="o_rv"> Invertir (al revés)</span></label>${AUD_OUT()}
+<p class="muted" style="grid-column:1/-1">Cambiar la velocidad también cambia el tono (como un disco o una cinta).</p>`;
+X.audiospeed=()=>{const sp=+$('#o_sp').value,rv=$('#o_rv').checked;if(sp==1&&!rv)throw new Error('Elige otra velocidad o marca «Invertir».');
+ return audEach(rv&&sp==1?'_invertido':'_x'+String(sp).replace('.',','),async ab=>{let b=ab;
+  if(sp!=1){const oc=new OfflineAudioContext(ab.numberOfChannels,Math.ceil(ab.length/sp),ab.sampleRate),s=oc.createBufferSource();s.buffer=ab;s.playbackRate.value=sp;s.connect(oc.destination);s.start();b=await oc.startRendering()}
+  return{chs:abChs(b).map(c=>rv?c.slice().reverse():c),rate:b.sampleRate,note:(sp!=1?sp+'×':'')+(rv?(sp!=1?' · ':'')+'invertido':'')}})};
+
+/* Grabadora: MediaRecorder del navegador (necesita https o localhost y permiso de micrófono) */
+let REC=null;
+const recStop=()=>{if(!REC)return;clearInterval(REC.t);try{REC.mr.onstop=null;REC.mr.state!='inactive'&&REC.mr.stop()}catch(e){}REC.s.getTracks().forEach(x=>x.stop());REC=null};
+O.audiorec=()=>`<div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn pri" id="o_rec">🎙️ Grabar</button><span id="o_rst" class="muted" style="margin:0">Pulsa «Grabar» y permite el uso del micrófono. Cada grabación se añade a la lista.</span></div>${AUD_OUT(1)}
+<p class="muted" style="grid-column:1/-1">La grabación se hace en tu dispositivo y no se envía a ningún sitio. Necesita la web por https (o instalada como app); abriendo index.html como archivo el navegador puede bloquear el micrófono.</p>`;
+const UI={audiorec:()=>{const b=$('#o_rec'),st=$('#o_rst');if(!b)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){b.disabled=true;st.textContent='Este navegador no permite grabar aquí (hace falta https o localhost y un navegador compatible).';return}
+ b.onclick=go(async()=>{if(REC){REC.mr.stop();return}
+  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){throw new Error('No se pudo usar el micrófono: '+(e.name=='NotAllowedError'?'permiso denegado. Actívalo en los ajustes del navegador.':e.message))}
+  const mt=['audio/webm;codecs=opus','audio/mp4','audio/ogg;codecs=opus','audio/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'',mr=new MediaRecorder(s,mt?{mimeType:mt}:{}),ch=[],t0=Date.now(),t=S.t;
+  REC={mr,s,t:setInterval(()=>{st.textContent='● Grabando… '+fmtT((Date.now()-t0)/1000)},250)};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
+  mr.onstop=go(async()=>{const d=(Date.now()-t0)/1000;recStop();b.textContent='🎙️ Grabar';if(S.t!==t)return;const ty=(mr.mimeType||mt||'audio/webm').split(';')[0],ext=/mp4|aac/.test(ty)?'m4a':/ogg/.test(ty)?'ogg':'webm';
+   await addFiles([new File(ch,`grabacion_${S.files.length+1}.${ext}`,{type:ty})]);st.textContent=`Grabación de ${fmtT(d)} añadida. Puedes grabar otra o pulsar «Guardar grabaciones».`});
+  mr.start(1000);b.textContent='⏹ Parar';st.textContent='● Grabando… 0:00.0'})}};
+X.audiorec=async()=>{if(REC)throw new Error('Primero pulsa «Parar».');if($('#o_af').value=='orig'){setRes(S.files.map(f=>({name:f.name,blob:new Blob([f.bytes],{type:f.type}),note:'grabación original'})));return}
+ return audEach('',ab=>({chs:abChs(ab)}))};
+{const cs=camStop;camStop=function(){recStop();return cs()}}
+
+T.push({id:'imgresize',n:'Redimensionar imágenes',i:'📐',d:'Cambia el tamaño en píxeles o en porcentaje, con buena calidad',k:'imgresize',act:'Redimensionar',multi:1},
+ {id:'imgcompress',n:'Comprimir imágenes',i:'🗜️',d:'Reduce el peso de JPG, PNG y WEBP para enviarlas o subirlas',k:'imgcompress',act:'Comprimir',multi:1},
+ {id:'imgcrop',n:'Recortar imágenes',i:'✂️',d:'A cuadrado, 16:9, A4… o quitando píxeles de los bordes',k:'imgcrop',act:'Recortar',multi:1},
+ {id:'imgrotate',n:'Girar y voltear imágenes',i:'🔄',d:'90°, 180° y efecto espejo',k:'imgrotate',act:'Aplicar',multi:1},
+ {id:'imgadjust',n:'Ajustar color',i:'🌈',d:'Brillo, contraste, saturación, blanco y negro, sepia…',k:'imgadjust',act:'Aplicar ajustes',multi:1},
+ {id:'imgwm',n:'Marca de agua en imágenes',i:'💧',d:'Firma tus fotos con un texto en una esquina o en mosaico',k:'imgwm',act:'Añadir marca de agua',multi:1},
+ {id:'audiotrim',n:'Recortar audio',i:'✂️',d:'Quédate con un fragmento y añade fundidos de entrada y salida',k:'audiotrim',act:'Recortar',multi:1,acc:AUD_ACC,dz:'Arrastra tus audios aquí'},
+ {id:'audiovol',n:'Volumen y normalizar',i:'🔊',d:'Sube, baja o iguala el volumen sin saturar',k:'audiovol',act:'Aplicar',multi:1,acc:AUD_ACC,dz:'Arrastra tus audios aquí'},
+ {id:'audiojoin',n:'Unir audios',i:'🧩',d:'Junta varios audios en uno, en el orden que quieras',k:'audiojoin',act:'Unir audios',multi:1,acc:AUD_ACC,dz:'Arrastra tus audios aquí'},
+ {id:'audiospeed',n:'Velocidad e invertir',i:'⏩',d:'Acelera, ralentiza o pon el audio al revés',k:'audiospeed',act:'Aplicar',multi:1,acc:AUD_ACC,dz:'Arrastra tus audios aquí'},
+ {id:'audiorec',n:'Grabadora de voz',i:'🎙️',d:'Graba con el micrófono y guárdalo en WAV o FLAC',k:'audiorec',act:'Guardar grabaciones',multi:1,acc:AUD_ACC,dz:'También puedes arrastrar audios aquí'});
+
 /* ============ Reorganización de la página principal, buscador y navegación ============ */
-const CATS=[['a','DE CUALQUIER FORMATO A PDF','📥','A PDF'],['b','DE PDF A OTROS FORMATOS','📤','De PDF'],['c','EDITAR Y ORGANIZAR PDF','✏️','Editar'],['d','FIRMAR Y PROTEGER','🔐','Firmar'],['e','OCR Y RECONOCIMIENTO','🔎','OCR'],['f','CONVERSOR MULTIMEDIA','🎞️','Multimedia']];
+// Tres zonas en la portada: PDF, imágenes y audio. Cada categoría: [clave, título, icono, nombre corto, zona]
+const AREAS=[['pdf','PDF','📄','Unir, dividir, convertir, firmar…'],['img','Imágenes','🖼️','Convertir, comprimir, recortar, OCR…'],['aud','Audio','🎧','Convertir, recortar, unir, grabar…']];
+const CATS=[['a','DE CUALQUIER FORMATO A PDF','📥','A PDF','pdf'],['b','DE PDF A OTROS FORMATOS','📤','De PDF','pdf'],['c','EDITAR Y ORGANIZAR PDF','✏️','Editar','pdf'],['d','FIRMAR, PROTEGER Y OCR','🔐','Firmar y OCR','pdf'],
+ ['g','CONVERTIR Y OPTIMIZAR IMÁGENES','🎨','Convertir','img'],['j','EDITAR IMÁGENES','🖌️','Editar','img'],['e','TEXTO DE FOTOS (OCR)','🔎','OCR','img'],
+ ['f','CONVERTIR AUDIO','🎧','Convertir','aud'],['k','EDITAR Y GRABAR AUDIO','🎚️','Editar y grabar','aud']];
 const CATMAP={editor:'c',img2pdf:'a',docx2pdf:'a',xlsx2pdf:'a',txt2pdf:'a',pdf2jpg:'b',pdf2png:'b',pdf2txt:'b',pdf2docx:'b',pdf2xlsx:'b',pdf2pptx:'b',
- merge:'c',split:'c',extract:'c',delete:'c',reorder:'c',rotate:'c',dup:'c',insert:'c',blank:'c',organize:'c',compress:'c',wm:'c',num:'c',meta:'c',view:'c',protect:'d',sign:'d',ocr:'e',ocrimg:'e',ocrcam:'e',imgconv:'f',audioconv:'f'};
+ merge:'c',split:'c',extract:'c',delete:'c',reorder:'c',rotate:'c',dup:'c',insert:'c',blank:'c',organize:'c',compress:'c',wm:'c',num:'c',meta:'c',view:'c',protect:'d',sign:'d',ocr:'d',ocrimg:'e',ocrcam:'e',imgconv:'g',imgresize:'g',imgcompress:'g',imgcrop:'j',imgrotate:'j',imgadjust:'j',imgwm:'j',
+ audioconv:'f',audiotrim:'k',audiovol:'k',audiojoin:'k',audiospeed:'k',audiorec:'k'};
 T.push({id:'imgconv',n:'Conversor de imágenes',i:'🎨',d:'JPG, PNG, WEBP, BMP y TIFF entre sí (también desde SVG y GIF)',k:'imgconv',act:'Convertir',multi:1},
  {id:'audioconv',n:'Conversor de audio',i:'🎧',d:'MP3, WAV, OGG, FLAC, AAC y M4A a WAV o FLAC',k:'audioconv',act:'Convertir',multi:1,acc:AUD_ACC,dz:'Arrastra tus audios aquí'});
+{const o=['imgconv','imgcompress','imgresize','imgcrop','imgrotate','imgadjust','imgwm','audioconv','audiorec','audiotrim','audiojoin','audiovol','audiospeed'],mv=T.filter(t=>o.includes(t.id)).sort((x,y)=>o.indexOf(x.id)-o.indexOf(y.id));mv.forEach(t=>T.splice(T.indexOf(t),1));T.push(...mv)} // orden en la portada
 T.unshift({id:'editor',n:'Editor PDF avanzado',i:'🛠️',d:'Edita el documento como en Acrobat: texto, imágenes, anotaciones, formularios, firma, OCR, páginas y más',k:'editor'});
 T.forEach(t=>{const c=CATS.find(x=>x[0]==CATMAP[t.id]);if(!c)throw new Error('Herramienta sin categoría: '+t.id);t.c=c[1]});
 const KW={ocrcam:'camara escanear escaner foto movil texto leer ocr',editor:'editar editor acrobat texto escribir imagen anotar anotacion resaltar subrayar tachar nota comentario formulario campo firmar firma dibujar forma flecha enlace sello encabezado pie ocr comprimir proteger contrasena paginas organizar proyecto',img2pdf:'jpg jpeg png webp bmp gif tiff tif svg foto imagen',docx2pdf:'word doc docx documento',xlsx2pdf:'excel xls xlsx csv hoja calculo',txt2pdf:'texto txt',pdf2jpg:'imagen jpg jpeg',pdf2png:'imagen png',pdf2txt:'texto txt extraer',pdf2docx:'word doc docx',pdf2xlsx:'excel xlsx tablas',pdf2pptx:'powerpoint ppt pptx diapositivas',
- merge:'combinar juntar',split:'separar partir',extract:'sacar paginas',delete:'borrar quitar paginas',reorder:'ordenar mover',rotate:'girar',compress:'reducir tamano peso',wm:'sello watermark',num:'paginar numeracion',meta:'titulo autor propiedades',view:'visor ver abrir',protect:'cifrar clave password contrasena',sign:'firma electronica autofirma certificado pades dni movil iphone ios android p12 pfx',ocr:'escaneado reconocer texto',ocrimg:'foto escaner texto ocr',imgconv:'convertir cambiar formato jpg png webp bmp tiff svg',audioconv:'convertir cambiar formato mp3 wav flac ogg aac m4a sonido musica'};
+ merge:'combinar juntar',split:'separar partir',extract:'sacar paginas',delete:'borrar quitar paginas',reorder:'ordenar mover',rotate:'girar',compress:'reducir tamano peso',wm:'sello watermark',num:'paginar numeracion',meta:'titulo autor propiedades',view:'visor ver abrir',protect:'cifrar clave password contrasena',sign:'firma electronica autofirma certificado pades dni movil iphone ios android p12 pfx',ocr:'escaneado reconocer texto',ocrimg:'foto escaner texto ocr',imgconv:'convertir cambiar formato jpg png webp bmp tiff svg',audioconv:'convertir cambiar formato mp3 wav flac ogg aac m4a sonido musica',
+ imgresize:'tamano escalar reducir ampliar pixeles foto redimensionar resize',imgcompress:'reducir peso tamano optimizar foto jpg png webp',imgcrop:'cortar recortar cuadrado proporcion foto instagram',imgrotate:'girar rotar voltear espejo foto',imgadjust:'brillo contraste saturacion filtro blanco negro sepia gris foto color',imgwm:'marca agua firma copyright texto foto',
+ audiotrim:'cortar recortar fragmento fundido sonido musica mp3',audiovol:'volumen subir bajar normalizar ganancia sonido',audiojoin:'unir juntar combinar sonido musica',audiospeed:'velocidad rapido lento invertir reves tono',audiorec:'grabar grabadora microfono voz nota'};
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let AREA=(()=>{try{return localStorage.getItem('yae.area')||'pdf'}catch(e){return'pdf'}})();
+const setArea=k=>{AREA=k;try{localStorage.setItem('yae.area',k)}catch(e){}};
+const toolBtn=t=>H('button',{class:'tool',onclick:()=>openTool(t.id)},H('i',{},t.i),H('b',{},t.n),H('span',{},t.d));
 function home(){camStop();S={};const ws=norm($('#q').value.trim()).split(/\s+/).filter(Boolean),m=$('#main'),hit=t=>ws.every(w=>norm(`${t.n} ${t.d} ${KW[t.id]||''} ${t.c||''}`).includes(w));m.replaceChildren();
- const ed=T.find(t=>t.id=='editor'),edOk=ed&&hit(ed);let tot=edOk?1:0;
- const secs=CATS.map(([k,name,ic])=>{const ts=T.filter(t=>t.id!='editor'&&t.c==name&&hit(t));tot+=ts.length;return[k,name,ic,ts]}).filter(s=>s[3].length);
- if(edOk)m.append(H('section',{class:'hero','aria-label':'Editor PDF avanzado'},H('button',{class:'tool hero-card',onclick:()=>openTool('editor')},H('i',{},ed.i),H('b',{},ed.n),H('span',{},ed.d),H('em',{class:'hero-go'},'Abrir el editor →'))));
- if(!ws.length)m.append(H('nav',{class:'chips','aria-label':'Categorías'},...CATS.map(([k,,ic,sh])=>H('button',{class:'chip',onclick:()=>{const e=$('#cat_'+k);e&&e.scrollIntoView({behavior:'smooth',block:'start'})}},ic+' '+sh))));
+ if(!AREAS.some(a=>a[0]==AREA))AREA='pdf';
+ // sin búsqueda: solo la zona elegida (el editor PDF avanzado está en la cabecera, no en la portada); con búsqueda: todas
+ const cats=ws.length?CATS:CATS.filter(c=>c[4]==AREA);let tot=0;
+ const secs=cats.map(([k,name,ic,,ar])=>{const ts=T.filter(t=>t.c==name&&(ws.length?hit(t):t.id!='editor'));tot+=ts.length;return[k,name,ic,ts,ar]}).filter(s=>s[3].length);
+ if(!ws.length){m.append(H('nav',{class:'areas','aria-label':'Tipo de archivo'},...AREAS.map(([k,n,ic,d])=>H('button',{class:'area'+(k==AREA?' on':''),'aria-pressed':String(k==AREA),onclick:()=>{setArea(k);home();scrollTo(0,0)}},H('b',{},ic+' '+n),H('small',{},d)))));
+  if(cats.length>1)m.append(H('nav',{class:'chips','aria-label':'Categorías'},...cats.map(([k,,ic,sh])=>H('button',{class:'chip',onclick:()=>{const e=$('#cat_'+k);e&&e.scrollIntoView({behavior:'smooth',block:'start'})}},ic+' '+sh))))}
  else m.append(H('p',{class:'muted',role:'status'},tot?`${tot} herramienta${tot>1?'s':''} encontrada${tot>1?'s':''}`:'Ninguna herramienta coincide con tu búsqueda.'));
- for(const[k,name,ic,ts]of secs)m.append(H('section',{id:'cat_'+k,class:'cat'},H('h2',{},ic+' '+name,H('small',{},String(ts.length))),H('div',{class:'tools'},...ts.map(t=>H('button',{class:'tool',onclick:()=>openTool(t.id)},H('i',{},t.i),H('b',{},t.n),H('span',{},t.d))))))}
+ const an=k=>(AREAS.find(a=>a[0]==k)||[])[1];
+ for(const[k,name,ic,ts,ar]of secs)m.append(H('section',{id:'cat_'+k,class:'cat'},H('h2',{},ic+' '+(ws.length?an(ar).toUpperCase()+' · ':'')+name,H('small',{},String(ts.length))),H('div',{class:'tools'},...ts.map(toolBtn))))}
 $('#q').oninput=()=>{if(S.t&&history.state&&history.state.tool)history.replaceState({},'',location.pathname+location.search);home()};
 /* ============ Editor PDF avanzado (módulo en la carpeta editor/, cargado solo al abrirlo) ============ */
 let edLoad=null;
 function loadEditor(){if(edLoad)return edLoad;
  edLoad=new Promise((res,rej)=>{if(!document.querySelector('link[data-fp]'))document.head.append(H('link',{rel:'stylesheet',href:'editor/editor.css','data-fp':''}));
-  const sc=H('script',{src:'editor/core.js'});sc.onload=res;sc.onerror=()=>{edLoad=null;rej(new Error('No se pudo cargar el editor PDF (editor/core.js). Abre index.html desde la carpeta completa de YO AMO EL PEDEFE.'))};document.head.append(sc)})
+  const sc=H('script',{src:'editor/core.js'});sc.onload=res;sc.onerror=()=>{edLoad=null;rej(new Error('No se pudo cargar el editor PDF (editor/core.js). Abre index.html desde la carpeta completa de YO AMO EDITAR.'))};document.head.append(sc)})
   .then(()=>FP.ensureEditor()).catch(e=>{edLoad=null;throw e});return edLoad}
 async function openEditor(){prog(.3,'');await loadEditor();if((history.state||{}).tool!=='editor')return;await FP.show('pdf');prog(1)}
 {const rt=renderTool,hm=home;

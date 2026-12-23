@@ -1,6 +1,6 @@
-# YO AMO EL PEDEFE 1.10.3
+# YO AMO EDITAR 1.11.0
 
-Herramientas PDF gratis en el navegador, con un **Editor PDF avanzado integrado** (procedente de FOTOPEA). Todo se procesa en tu equipo.
+Herramientas gratis en el navegador para **PDF, imágenes y audio**, con un **Editor PDF avanzado integrado** (procedente de FOTOPEA). Todo se procesa en tu equipo. Antes se llamaba YO AMO EL PEDEFE.
 
 ## Cómo usarlo
 - **En tu ordenador:** abre `index.html` desde esta carpeta (no copies el HTML suelto: necesita `editor/` y `vendor/`).
@@ -93,4 +93,12 @@ vendor/pdfjs/         PDF.js 6.2 del editor, con globales renombrados (FPpdfjsLi
 - **Herramientas más compactas por dentro:** zona de arrastre, opciones, botones, lista de archivos y miniaturas de páginas ocupan menos espacio.
 - En el móvil, las casillas de opciones quedan alineadas con su texto.
 - Corregido un aviso de error que podía salir al cambiar muy rápido de herramienta.
+
+## Cambios 1.11.0
+- **Nuevo nombre:** YO AMO EDITAR.
+- **Portada en tres zonas:** PDF, Imágenes y Audio (se recuerda la última elegida). El buscador busca en todas.
+- **Editor PDF avanzado:** ya no está en la portada; se abre con el botón «🛠️ Editor PDF» de la cabecera (y desde el buscador).
+- **Imágenes (nuevas):** redimensionar, comprimir (conserva el original si no se reduce), recortar a proporción o por bordes, girar y voltear, ajustar color (brillo, contraste, saturación, gris, blanco y negro, sepia, negativo) y marca de agua. Junto con el conversor de imágenes y el OCR de fotos.
+- **Audio (nuevas):** grabadora de voz (micrófono; necesita https o la app instalada), recortar con fundidos, unir varios audios, volumen y normalizar, velocidad e invertir. Las salidas son WAV o FLAC (no se crea MP3/AAC: exigiría codificadores externos).
+- **Resultados:** miniatura de las imágenes y reproductor para escuchar los audios antes de descargarlos.
 

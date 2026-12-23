@@ -1,4 +1,4 @@
-/* YO AMO EL PEDEFE · Editor PDF · pdfcrypt.js
+/* YO AMO EDITAR · Editor PDF · pdfcrypt.js
  * Cifrado y descifrado real de PDF (Standard Security Handler) sobre pdf-lib.
  *  - Descifrado: RC4 40/128 (R2/R3), AES-128 (R4) y AES-256 (R5/R6), con contraseña de usuario o de propietario.
  *  - Cifrado: AES-256 (V5/R6), el estándar actual (PDF 2.0 / Acrobat X+).
